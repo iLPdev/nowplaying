@@ -1,13 +1,14 @@
 # 🎵 NowPlaying
 ### Alias-triggered now-playing announcements for MUDs
 
-[![Version](https://img.shields.io/badge/version-0.1.0--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
+[![Version](https://img.shields.io/badge/version-0.2.0--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
 [![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
 
 Type `!np` in Mudlet and your currently-scrobbling track gets announced on
-the channel you choose. Detection is powered by **Last.fm** — it works with
+the channel you choose. Detection is powered by **ListenBrainz** (free, no
+API key) or **Last.fm** (API key; reads require Pro) — it works with
 whatever you play through anything that scrobbles (Spotify, Apple Music,
 YouTube Music, Tidal, mpv scrobblers, …). The package is deliberately
 source-neutral: it reports *what is playing*, not any one player.
@@ -22,15 +23,25 @@ you type the alias, so they never feel like spam to other players.
 
 ## First-time setup
 
-Get an API key at <https://www.last.fm/api/account/create>, then in-game:
+**ListenBrainz — free, default.** No API key, no subscription. Create a free
+account at <https://listenbrainz.org>, point a scrobbler at it (or use the
+official Spotify integration), then in-game:
+
+```
+!npconfig set user <your-listenbrainz-username>
+```
+
+**Last.fm — alternative.** Needs an API key from
+<https://www.last.fm/api/account/create>:
 
 > **Heads up (Dec 2026):** Last.fm now requires a **Pro subscription** to
 > create API keys and to use any read method — including
 > `user.getRecentTracks`, which `!np` relies on. Free-account keys can
 > still scrobble, but `!np` will report error 33 ("Pro Required") until
-> the key's account subscribes.
+> the key's account subscribes. ListenBrainz has no such wall.
 
 ```
+!npconfig set source lastfm
 !npconfig set key ***
 !npconfig set user <your-lastfm-username>
 ```
@@ -38,6 +49,7 @@ Get an API key at <https://www.last.fm/api/account/create>, then in-game:
 Optional tuning:
 
 ```
+!npconfig set source listenbrainz|lastfm   -- detection backend (default: listenbrainz)
 !npconfig set channel gossip          -- say | gossip | emote | display (local-only)
 !npconfig set template {artist} — {title}   -- placeholders: {artist} {title} {album}
 !npconfig show                        -- review current settings (API key masked)
@@ -51,35 +63,41 @@ and are never part of the package.
 | Alias | What it does |
 |---|---|
 | `!np`, `!song`, `!nowplaying` | Announce the current track on the configured channel |
-| `!np refresh` | Force a fresh Last.fm fetch before announcing |
-| `!npconfig show / set / unset / reset / help` | Configure credentials, channel, template |
+| `!np refresh` | Force a fresh fetch from the active source before announcing |
+| `!npconfig show / set / unset / reset / help` | Configure source, username, channel, template |
 
 ## How it works
 
-- On `!np`, the package queries Last.fm `user.getRecentTracks` (limit 1) and
-  checks the `@attr nowplaying="true"` flag. If nothing is actively
-  scrobbbling, it falls back to your most recent scrobble prefixed with
-  `(last played)`.
+- On `!np`, the package queries the active source for your recent activity:
+  - **ListenBrainz** (default, free): `playing-now` first, falling back to
+    your most recent listen — public reads, no key required.
+  - **Last.fm**: `user.getRecentTracks` (limit 1), checking the
+    `@attr nowplaying="true"` flag.
+- If nothing is playing right now, the most recent track is announced
+  prefixed with `(last played)`.
 - Results are cached for 2 minutes, so repeat `!np` calls are instant;
   `!np refresh` bypasses the cache.
 - On-demand fetch only — no background polling, no timers, no automatic
   MUD traffic.
 - HTTP uses Mudlet 5.x's event-based `getHTTP` with a `downloadFile`
-  fallback for older clients.
+  fallback for older clients. ListenBrainz requests send the User-Agent
+  header MetaBrainz requires; both sources are owner-gated so they can
+  never cross-talk on shared HTTP events.
 
 ### Requirements & caveats
 
-- Your scrobbles must be enabled on the service you listen through.
+- Your plays must reach the active service: a scrobbler pointed at
+  ListenBrainz, or Last.fm's Spotify integration (configured on the
+  Last.fm side, not in Spotify).
 - Last.fm API **reads require a Pro subscription** on the key's account
-  (since 1 Dec 2026); free keys are scrobble-write only.
+  (since 1 Dec 2026); ListenBrainz reads are free.
 - Last.fm "now playing" can lag real playback by a few seconds.
 - Music only for now (see Roadmap).
 
 ## Roadmap
 
 - [x] **v0.1** — Last.fm music detection, alias-triggered announcements
-- [ ] **ListenBrainz source** — free, open alternative now that Last.fm
-  reads require a Pro subscription (Dec 2026)
+- [x] **v0.2** — ListenBrainz source (free default) beside Last.fm (Pro)
 - [ ] Local video/media detection (OS media API helper, filename parsing)
 - [ ] Additional scrobble/last.fm-adjacent sources
 

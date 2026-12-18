@@ -74,25 +74,31 @@ function NP.announceNow(arg)
     arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower()
 
     if not NP.isConfigured() then
-        NP.echo("Not configured yet. Set your Last.fm credentials first:")
-        NP.echo("  !npconfig set key ***")
-        NP.echo("  !npconfig set user <lastfm-username>")
+        NP.echo("Not configured yet. Run:")
+        NP.echo("  !npconfig set user <username>")
+        if NP.activeSource() == NP.lastfm then
+            NP.echo("  !npconfig set key ***")
+            NP.echo("(Last.fm reads need an API key — and a Pro subscription.)")
+        end
         return
     end
 
+    local source = NP.activeSource()
+
     if NP.http.inflight then
-        NP.echo("Already fetching from Last.fm...")
+        NP.echo("Already fetching from " .. tostring(source.label or "the source")
+            .. "...")
         return
     end
 
     local fresh = NP.current
         and NP.current.fetchedAt
-        and (os.time() - NP.current.fetchedAt) <= NP.lastfm.freshSeconds
+        and (os.time() - NP.current.fetchedAt) <= (source.freshSeconds or 120)
 
     if arg == "refresh" or arg == "force" or not fresh then
         NP.pendingAnnounce = true
-        NP.echo("Checking Last.fm...")
-        NP.lastfm.fetch()
+        NP.echo("Checking " .. tostring(source.label or "source") .. "...")
+        source.fetch()
     else
         NP.announceCurrent()
     end
@@ -110,14 +116,18 @@ function NP.configCli(input)
     local KEYMAP = {
         key = "apiKey", apikey = "apiKey", api_key = "apiKey", api = "apiKey",
         user = "user", username = "user", user_name = "user",
+        source = "source", backend = "source",
         channel = "channel", chan = "channel",
         template = "template", format = "template",
     }
 
     if cmd == "show" or cmd == "status" then
-        NP.echo("Last.fm user : "
+        NP.echo("User         : "
             .. ((NP.settings.user ~= "" and NP.settings.user) or "(not set)"))
-        NP.echo("API key      : " .. NP.maskSecret(NP.settings.apiKey))
+        NP.echo("Source       : "
+            .. tostring(NP.settings.source or "listenbrainz"))
+        NP.echo("API key      : " .. NP.maskSecret(NP.settings.apiKey)
+            .. "  (Last.fm only)")
         NP.echo("Channel      : "
             .. ((NP.settings.channel ~= "" and NP.settings.channel) or "say"))
         NP.echo("Template     : " .. tostring(NP.settings.template))
@@ -128,13 +138,21 @@ function NP.configCli(input)
         local k, v = rest:match("^(%S+)%s*(.*)$")
         if not k or v == "" then
             NP.err("Usage: !npconfig set <key> <value>"
-                .. "  (keys: key, user, channel, template)")
+                .. "  (keys: key, user, source, channel, template)")
             return
         end
         local field = KEYMAP[k:lower()]
         if not field then
-            NP.err("Unknown key '" .. k .. "'. Keys: key, user, channel, template.")
+            NP.err("Unknown key '" .. k
+                .. "'. Keys: key, user, source, channel, template.")
             return
+        end
+        if field == "source" then
+            v = v:lower()
+            if v ~= "listenbrainz" and v ~= "lastfm" then
+                NP.err("Source must be 'listenbrainz' (free) or 'lastfm'.")
+                return
+            end
         end
         NP.settings[field] = v
         NP.saveSettings()
@@ -169,7 +187,9 @@ function NP.configCli(input)
 
     if cmd == "help" then
         NP.echo("Usage: !npconfig show | set <key> <value> | unset <key> | reset")
-        NP.echo("Keys: key (Last.fm API key), user (username),")
+        NP.echo("Keys: user (username — ListenBrainz or Last.fm),")
+        NP.echo("      source (listenbrainz [free, default] | lastfm),")
+        NP.echo("      key (Last.fm API key — reads need Last.fm Pro),")
         NP.echo("      channel (say/gossip/emote/... or 'display' for local-only),")
         NP.echo("      template (placeholders: {artist} {title} {album})")
         return

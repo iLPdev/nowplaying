@@ -57,6 +57,19 @@ class TestSourceTree(unittest.TestCase):
             self.assertTrue(os.path.isfile(path),
                             f"aliases.json entry '{item['name']}' has no handler .lua")
 
+    def test_no_lua_line_starts_with_pipe(self):
+        # A line beginning with '|' is a stray-pipe typo (e.g. '|--' instead
+        # of '--'); '|' is Lua's bitwise-OR operator, never a comment marker.
+        for root, _dirs, files in os.walk(SRC):
+            for fname in files:
+                if not fname.endswith(".lua"):
+                    continue
+                path = os.path.join(root, fname)
+                for lineno, line in enumerate(_read(path).splitlines(), 1):
+                    self.assertFalse(
+                        line.lstrip().startswith("|"),
+                        f"{path}:{lineno} starts with '|': {line!r}")
+
 
 class TestAliasRegexes(unittest.TestCase):
     def setUp(self):
@@ -112,7 +125,8 @@ class TestBuild(unittest.TestCase):
                 "package resources (icon) missing from archive")
 
             xml = zf.read("nowplaying.xml").decode("utf-8")
-            for script in ("00_init", "01_lastfm", "02_announce"):
+            for script in ("00_init", "01_lastfm", "02_announce",
+                           "03_listenbrainz"):
                 self.assertIn(script, xml, f"script '{script}' not embedded")
             for alias in ("nowplaying", "nowplaying_config"):
                 self.assertIn(alias, xml, f"alias '{alias}' not embedded")
@@ -152,6 +166,39 @@ class TestLastfmProWall(unittest.TestCase):
         readme = _read(os.path.join(REPO, "README.md"))
         self.assertNotRegex(readme, r"free API key", re.IGNORECASE)
         self.assertRegex(readme, r"Pro subscription", re.IGNORECASE)
+
+
+class TestListenbrainzSource(unittest.TestCase):
+    """ListenBrainz is the free default source: public reads with no key,
+    owner-gated handlers so it can never cross-talk with Last.fm."""
+
+    def test_module_registered_in_scripts_json(self):
+        items = json.loads(_read(os.path.join(SRC, "scripts", "scripts.json")))
+        self.assertIn("03_listenbrainz", [i["name"] for i in items])
+
+    def test_default_source_is_listenbrainz(self):
+        init = _read(os.path.join(SRC, "scripts", "00_init.lua"))
+        self.assertRegex(init, r'source\s*=\s*"listenbrainz"',
+                         "NP.DEFAULTS must default to the free source")
+
+    def test_reads_need_no_api_key(self):
+        src = _read(os.path.join(SRC, "scripts", "03_listenbrainz.lua"))
+        self.assertNotIn("apiKey", src,
+                         "ListenBrainz public reads must not use an API key")
+
+    def test_user_agent_header_sent(self):
+        src = _read(os.path.join(SRC, "scripts", "03_listenbrainz.lua"))
+        self.assertIn("User-Agent", src,
+                      "MetaBrainz requires a User-Agent header")
+
+    def test_owner_gate_present(self):
+        src = _read(os.path.join(SRC, "scripts", "03_listenbrainz.lua"))
+        self.assertIn('NP.http.owner ~= "listenbrainz"', src)
+
+    def test_error_shape_handles_error_field(self):
+        src = _read(os.path.join(SRC, "scripts", "03_listenbrainz.lua"))
+        self.assertRegex(src, r"data\.message or data\.error",
+                         'LB errors arrive as {"code":n,"error":"msg"}')
 
 
 if __name__ == "__main__":

@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 
+## [0.2.0-alpha] - 2026-12-18
+
+### Added
+- **ListenBrainz detection source (`src/scripts/03_listenbrainz.lua`)** —
+  free default backend: public `playing-now` read with a most-recent-listen
+  fallback (`(last played)` prefix), no API key or subscription required.
+  Sends the User-Agent header MetaBrainz requires, stays well under its
+  rate limit (alias-triggered only + 2-minute cache), and handles the
+  `{"code":404,"error":"Cannot find user: …"}` shape with a username hint.
+- **Source selection:** `!npconfig set source listenbrainz|lastfm` (default
+  `listenbrainz`); `!npconfig show` reports the active source; `backend`
+  accepted as an alias.
+- `NP.activeSource()` router; `NP.listenbrainz` sub-namespace registered at
+  boot alongside `NP.lastfm`.
+
+### Changed
+- HTTP handlers are now owner-gated via `NP.http.owner` — Last.fm and
+  ListenBrainz can never cross-talk on the shared `sysGetHttp*` /
+  `sysDownload*` events.
+- `NP.isConfigured()` is source-aware: ListenBrainz needs a username only;
+  the API key is required only for the Last.fm source.
+- `!np` unconfigured/refresh messaging is source-aware ("Checking
+  ListenBrainz..." etc.).
+
 ## [0.1.0-alpha] - 2026-12-18
 
 ### Added

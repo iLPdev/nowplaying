@@ -2,12 +2,13 @@
 -- NowPlaying :: Core Initialization & Settings
 -- Author: iLPdev (Stack) | https://github.com/iLPdev/nowplaying
 -- =============================================================================
--- Source-neutral now-playing announcements for MUDs, powered by Last.fm
--- scrobbles. Announcements are ALWAYS alias-triggered (never automatic) so
--- they never feel like spam to other players.
+-- Source-neutral now-playing announcements for MUDs, powered by
+-- ListenBrainz (free, default) or Last.fm (Pro reads). Announcements are
+-- ALWAYS alias-triggered (never automatic) so they never feel like spam
+-- to other players.
 
 NP = NP or {}
-NP.version = "0.1.0-alpha"
+NP.version = "0.2.0-alpha"
 
 -- =============================================================================
 -- Mudlet 5.x Compatibility: One-Argument send() Regression
@@ -41,6 +42,7 @@ end
 
 -- Sub-namespaces
 NP.lastfm = NP.lastfm or {}
+NP.listenbrainz = NP.listenbrainz or {}
 NP.http = NP.http or { inflight = false }
 NP.current = nil          -- last resolved track: {artist, title, album, nowplaying, fetchedAt}
 NP.pendingAnnounce = false -- set when an alias fetch should announce on arrival
@@ -52,6 +54,9 @@ NP.pendingAnnounce = false -- set when an alias fetch should announce on arrival
 NP.DEFAULTS = {
     apiKey = "",
     user = "",
+    -- Detection backend: "listenbrainz" (free, default) or "lastfm"
+    -- (API key required; reads need a Last.fm Pro subscription).
+    source = "listenbrainz",
     -- "" / "say"  -> plain say
     -- "display"   -> local echo only (test without announcing)
     -- anything else -> sent as "<channel> <line>" (e.g. "gossip", "emote")
@@ -102,8 +107,29 @@ function NP.saveSettings()
     return true
 end
 
+--- True when the active source has everything it needs. ListenBrainz reads
+--- are public (username only); Last.fm additionally requires an API key.
 function NP.isConfigured()
-    return (NP.settings.apiKey or "") ~= "" and (NP.settings.user or "") ~= ""
+    if (NP.settings.user or "") == "" then
+        return false
+    end
+    if NP.activeSource() == NP.lastfm then
+        return (NP.settings.apiKey or "") ~= ""
+    end
+    return true
+end
+
+--- Detection source router: settings.source "lastfm" selects NP.lastfm,
+--- anything else (the default) selects NP.listenbrainz. Falls back to
+--- Last.fm if the ListenBrainz module failed to load.
+function NP.activeSource()
+    if NP.settings.source == "lastfm" and NP.lastfm then
+        return NP.lastfm
+    end
+    if NP.listenbrainz then
+        return NP.listenbrainz
+    end
+    return NP.lastfm
 end
 
 -- =============================================================================

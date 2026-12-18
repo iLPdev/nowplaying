@@ -27,8 +27,10 @@ file governs this repo only.
   on a timer, never send MUD traffic from a background path. Spam protection
   is a feature, not a toggle.
 - **Source-neutral identity.** The package reports "whatever is playing"
-  (Last.fm scrobbles today). Future media sources slot in beside
-  `NP.lastfm` as sibling modules; never rename or fragment the package.
+  (ListenBrainz free default + Last.fm for Pro users today). Future media
+  sources slot in beside `NP.lastfm` / `NP.listenbrainz` as sibling modules
+  behind `NP.activeSource()`; shared `sysGetHttp*` handlers must be
+  owner-gated via `NP.http.owner`; never rename or fragment the package.
 - **HTTP contract (live-verified Mudlet 5.1.2):** `getHTTP(url, headers)`
   raises `sysGetHttpDone` / `sysGetHttpError` — there is NO callback form on
   5.x (a function as arg #2 throws). `downloadFile(dest, url)` +

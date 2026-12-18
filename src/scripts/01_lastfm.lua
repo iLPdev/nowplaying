@@ -16,6 +16,7 @@
 NP.lastfm.base = "https://ws.audioscrobbler.com/2.0/"
 NP.lastfm.timeout = 15        -- seconds before a request is abandoned
 NP.lastfm.freshSeconds = 120  -- how long a cached result stays "fresh"
+NP.lastfm.label = "Last.fm"
 
 function NP.lastfm.url()
     return NP.lastfm.base
@@ -31,6 +32,7 @@ function NP.lastfm.fetch()
         return false
     end
     NP.http.inflight = true
+    NP.http.owner = "lastfm"
     NP.http.startedAt = os.time()
 
     if type(getHTTP) == "function" then
@@ -213,14 +215,14 @@ local function pickBody(args)
 end
 
 function NP.lastfm.onHttpDone(...)
-    if not NP.http.inflight then
+    if not NP.http.inflight or NP.http.owner ~= "lastfm" then
         return
     end
     NP.lastfm.resolve(pickBody(stringsOnly(...)))
 end
 
 function NP.lastfm.onHttpError(...)
-    if not NP.http.inflight then
+    if not NP.http.inflight or NP.http.owner ~= "lastfm" then
         return
     end
     local msg
@@ -235,7 +237,8 @@ function NP.lastfm.onHttpError(...)
 end
 
 function NP.lastfm.onDownloadDone(...)
-    if not NP.http.inflight or NP.http.mode ~= "downloadFile" then
+    if not NP.http.inflight or NP.http.owner ~= "lastfm"
+        or NP.http.mode ~= "downloadFile" then
         return
     end
     local matched = false
@@ -260,7 +263,8 @@ function NP.lastfm.onDownloadDone(...)
 end
 
 function NP.lastfm.onDownloadError()
-    if not NP.http.inflight or NP.http.mode ~= "downloadFile" then
+    if not NP.http.inflight or NP.http.owner ~= "lastfm"
+        or NP.http.mode ~= "downloadFile" then
         return
     end
     NP.err("Last.fm download failed.")
