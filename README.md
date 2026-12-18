@@ -22,7 +22,13 @@ you type the alias, so they never feel like spam to other players.
 
 ## First-time setup
 
-Get a free API key at <https://www.last.fm/api/account/create>, then in-game:
+Get an API key at <https://www.last.fm/api/account/create>, then in-game:
+
+> **Heads up (Dec 2026):** Last.fm now requires a **Pro subscription** to
+> create API keys and to use any read method — including
+> `user.getRecentTracks`, which `!np` relies on. Free-account keys can
+> still scrobble, but `!np` will report error 33 ("Pro Required") until
+> the key's account subscribes.
 
 ```
 !npconfig set key ***
@@ -64,12 +70,16 @@ and are never part of the package.
 ### Requirements & caveats
 
 - Your scrobbles must be enabled on the service you listen through.
+- Last.fm API **reads require a Pro subscription** on the key's account
+  (since 1 Dec 2026); free keys are scrobble-write only.
 - Last.fm "now playing" can lag real playback by a few seconds.
 - Music only for now (see Roadmap).
 
 ## Roadmap
 
 - [x] **v0.1** — Last.fm music detection, alias-triggered announcements
+- [ ] **ListenBrainz source** — free, open alternative now that Last.fm
+  reads require a Pro subscription (Dec 2026)
 - [ ] Local video/media detection (OS media API helper, filename parsing)
 - [ ] Additional scrobble/last.fm-adjacent sources
 

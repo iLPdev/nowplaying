@@ -104,8 +104,17 @@ function NP.lastfm.resolve(body)
     if data.error then
         -- Last.fm signals failures as {"error": code, "message": "..."}
         -- (e.g. an invalid API key arrives as HTTP 400 with a JSON error).
-        NP.err("Last.fm error: " .. tostring(data.message or data.error))
-        NP.echo("Hint: check your credentials with '!npconfig show'.")
+        -- Since 2026-12-01 all read methods (incl. user.getRecentTracks)
+        -- require Pro on the key's account; blocked calls arrive as
+        -- {"error": 33, "message": "Pro Required"} — credentials are fine.
+        if tostring(data.error) == "33" then
+            NP.err("Last.fm error: " .. tostring(data.message or "Pro Required"))
+            NP.echo("Last.fm now requires a Pro subscription for API read")
+            NP.echo("access; this key's account needs one. See the README.")
+        else
+            NP.err("Last.fm error: " .. tostring(data.message or data.error))
+            NP.echo("Hint: check your credentials with '!npconfig show'.")
+        end
         NP.lastfm.resolveFailure("api error")
         return
     end

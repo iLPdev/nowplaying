@@ -137,5 +137,22 @@ class TestSecretHygiene(unittest.TestCase):
                     f"possible 32-hex secret literal in {path}")
 
 
+class TestLastfmProWall(unittest.TestCase):
+    """Since 2026-12-01 Last.fm reads require Pro; error 33 must be
+    surfaced as a subscription problem, not a credentials problem."""
+
+    def test_error_33_branch_present(self):
+        src = _read(os.path.join(SRC, "scripts", "01_lastfm.lua"))
+        self.assertRegex(
+            src, r'tostring\(data\.error\)\s*==\s*"33"',
+            "error-33 (Pro Required) branch missing in 01_lastfm.lua")
+        self.assertIn("Pro subscription", src)
+
+    def test_readme_flags_pro_requirement(self):
+        readme = _read(os.path.join(REPO, "README.md"))
+        self.assertNotRegex(readme, r"free API key", re.IGNORECASE)
+        self.assertRegex(readme, r"Pro subscription", re.IGNORECASE)
+
+
 if __name__ == "__main__":
     unittest.main()

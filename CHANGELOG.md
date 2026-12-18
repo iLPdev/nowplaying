@@ -33,3 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   archive-structure checks, optional luacheck), package-integrity and
   release-notes tests, `scripts/hotreload.py` live-reload bridge via the
   shared Mudlet MCP client.
+
+### Changed
+- **Last.fm Pro-wall handling (`01_lastfm.lua`):** since 2026-12-01
+  Last.fm requires a Pro subscription to create API keys and for all read
+  methods — including `user.getRecentTracks`; blocked calls return
+  `{"error": 33, "message": "Pro Required"}`. The error path now
+  recognises error 33 and surfaces the subscription requirement instead
+  of the misleading "check your credentials" hint. README setup notes,
+  caveats, and roadmap (ListenBrainz as a free source) updated.
