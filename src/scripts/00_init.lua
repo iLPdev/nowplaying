@@ -128,7 +128,7 @@ end
 
 function NP.urlEncode(s)
     s = tostring(s or "")
-    return (gsub(s, "([^%w%-%.%_%~])", function(c)
+    return (string.gsub(s, "([^%w%-%.%_%~])", function(c)
         return string.format("%%%02X", string.byte(c))
     end))
 end
