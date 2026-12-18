@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""
+NowPlaying :: Package Integrity Tests
+Mirrors the NFS verification conventions: manifest/version sync, source-tree
+completeness, alias regex behavior, archive structure, and secret hygiene.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import unittest
+import zipfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(REPO, "src")
+
+
+def _read(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
+class TestManifest(unittest.TestCase):
+    def setUp(self):
+        self.mfile = json.loads(_read(os.path.join(REPO, "mfile")))
+
+    def test_mfile_required_keys(self):
+        for key in ("package", "title", "description", "version",
+                    "author", "icon", "helpURL"):
+            self.assertIn(key, self.mfile, f"mfile missing key: {key}")
+        self.assertEqual(self.mfile["package"], "nowplaying")
+
+    def test_version_matches_init_lua(self):
+        init = _read(os.path.join(SRC, "scripts", "00_init.lua"))
+        m = re.search(r'NP\.version\s*=\s*"([^"]+)"', init)
+        self.assertIsNotNone(m, "NP.version not found in 00_init.lua")
+        self.assertEqual(m.group(1), self.mfile["version"],
+                         "mfile version and NP.version must stay in sync")
+
+
+class TestSourceTree(unittest.TestCase):
+    def test_scripts_json_entries_exist(self):
+        items = json.loads(_read(os.path.join(SRC, "scripts", "scripts.json")))
+        self.assertTrue(items)
+        for item in items:
+            path = os.path.join(SRC, "scripts", item["name"] + ".lua")
+            self.assertTrue(os.path.isfile(path),
+                            f"scripts.json entry '{item['name']}' has no .lua file")
+
+    def test_aliases_json_entries_exist(self):
+        items = json.loads(_read(os.path.join(SRC, "aliases", "aliases.json")))
+        self.assertTrue(items)
+        for item in items:
+            path = os.path.join(SRC, "aliases", item["name"] + ".lua")
+            self.assertTrue(os.path.isfile(path),
+                            f"aliases.json entry '{item['name']}' has no handler .lua")
+
+
+class TestAliasRegexes(unittest.TestCase):
+    def setUp(self):
+        items = json.loads(_read(os.path.join(SRC, "aliases", "aliases.json")))
+        self.rx = {a["name"]: a["regex"] for a in items}
+
+    def test_all_regexes_compile(self):
+        for name, pattern in self.rx.items():
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                self.fail(f"alias '{name}' regex failed to compile: {exc}")
+
+    def test_announce_alias_matches(self):
+        pattern = self.rx["nowplaying"]
+        for good in ("!np", "!np refresh", "!np force", "!song",
+                     "!nowplaying", "!nowplaying x"):
+            self.assertRegex(good, pattern, f"'{good}' should match")
+        for bad in ("np", "notnp", "!news", "!npconfig show", "x!np", "!n"):
+            self.assertNotRegex(bad, pattern, f"'{bad}' must NOT match")
+
+    def test_config_alias_matches(self):
+        pattern = self.rx["nowplaying_config"]
+        for good in ("!npconfig", "!npconfig show", "!npconfig set key ***",
+                     "!musicconfig help"):
+            self.assertRegex(good, pattern, f"'{good}' should match")
+        for bad in ("!np", "!config", "!npconfigx", "musicconfig"):
+            self.assertNotRegex(bad, pattern, f"'{bad}' must NOT match")
+
+    def test_aliases_do_not_cross_match(self):
+        # '!npconfig ...' must never fall through to the announce alias.
+        announce = self.rx["nowplaying"]
+        self.assertNotRegex("!npconfig show", announce)
+        self.assertNotRegex("!musicconfig", announce)
+
+
+class TestBuild(unittest.TestCase):
+    def test_build_produces_valid_package(self):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(REPO, "build.py")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        mpkg = os.path.join(REPO, "build", "nowplaying.mpackage")
+        self.assertTrue(os.path.isfile(mpkg))
+
+        with zipfile.ZipFile(mpkg) as zf:
+            names = zf.namelist()
+            self.assertIn("config.lua", names)
+            self.assertIn("nowplaying.xml", names)
+            self.assertTrue(
+                any(n.startswith("nowplaying/resources/") for n in names),
+                "package resources (icon) missing from archive")
+
+            xml = zf.read("nowplaying.xml").decode("utf-8")
+            for script in ("00_init", "01_lastfm", "02_announce"):
+                self.assertIn(script, xml, f"script '{script}' not embedded")
+            for alias in ("nowplaying", "nowplaying_config"):
+                self.assertIn(alias, xml, f"alias '{alias}' not embedded")
+
+
+class TestSecretHygiene(unittest.TestCase):
+    """Last.fm API keys must never be committed — only empty defaults."""
+
+    def test_no_api_key_literals_in_src(self):
+        for root, _dirs, files in os.walk(SRC):
+            for fname in files:
+                if not fname.endswith((".lua", ".json")):
+                    continue
+                path = os.path.join(root, fname)
+                text = _read(path)
+                self.assertIsNone(
+                    re.search(r'api[_-]?key["\']?\s*[:=]\s*["\'][0-9a-fA-F]{16,}',
+                              text, re.IGNORECASE),
+                    f"possible committed API key in {path}")
+                self.assertIsNone(
+                    re.search(r'["\'][0-9a-f]{32}["\']', text),
+                    f"possible 32-hex secret literal in {path}")
+
+
+if __name__ == "__main__":
+    unittest.main()

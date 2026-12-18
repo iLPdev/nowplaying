@@ -1,0 +1,179 @@
+-- =============================================================================
+-- NowPlaying :: Announcements & Config CLI
+-- =============================================================================
+-- Announcements are alias-triggered ONLY. Nothing in this package ever sends
+-- to the MUD on its own — no track-change auto-announce, no timer traffic.
+
+--- Mask a secret for safe display (keep last 4 chars).
+function NP.maskSecret(s)
+    s = tostring(s or "")
+    if s == "" then
+        return "(not set)"
+    end
+    if #s <= 4 then
+        return "****"
+    end
+    return "****" .. s:sub(-4)
+end
+
+--- Render a track through the configured template ({artist} {title} {album}).
+function NP.formatTrack(track)
+    if not track then
+        return ""
+    end
+    local s = tostring(NP.settings.template or "{artist} - {title}")
+    local fields = {
+        artist = track.artist,
+        title = track.title,
+        album = track.album,
+    }
+    for key, value in pairs(fields) do
+        s = s:gsub("{" .. key .. "}", function()
+            return tostring(value or "?")
+        end)
+    end
+    return s
+end
+
+--- Deliver one announcement line on the configured channel.
+function NP.dispatch(line)
+    local ch = tostring(NP.settings.channel or "")
+    if ch == "" then
+        ch = "say"
+    end
+    if ch == "display" or ch == "local" then
+        NP.echo(line)
+        return
+    end
+    if ch == "say" then
+        send(line)
+    else
+        send(ch .. " " .. line)
+    end
+end
+
+--- Announce whatever NP.current holds (called after a fetch, or from cache).
+function NP.announceCurrent()
+    local track = NP.current
+    if not track then
+        NP.echo("No recent scrobbles found for '"
+            .. tostring(NP.settings.user) .. "'.")
+        return
+    end
+    if track.nowplaying then
+        NP.dispatch(NP.formatTrack(track))
+    else
+        -- Nothing flagged as scrobbling right now; fall back to the most
+        -- recent scrobbled track so the alias always gives a useful answer.
+        NP.dispatch("(last played) " .. NP.formatTrack(track))
+    end
+end
+
+--- Alias entry point: '!np' / '!song' / '!nowplaying' [refresh]
+function NP.announceNow(arg)
+    arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower()
+
+    if not NP.isConfigured() then
+        NP.echo("Not configured yet. Set your Last.fm credentials first:")
+        NP.echo("  !npconfig set key ***")
+        NP.echo("  !npconfig set user <lastfm-username>")
+        return
+    end
+
+    if NP.http.inflight then
+        NP.echo("Already fetching from Last.fm...")
+        return
+    end
+
+    local fresh = NP.current
+        and NP.current.fetchedAt
+        and (os.time() - NP.current.fetchedAt) <= NP.lastfm.freshSeconds
+
+    if arg == "refresh" or arg == "force" or not fresh then
+        NP.pendingAnnounce = true
+        NP.echo("Checking Last.fm...")
+        NP.lastfm.fetch()
+    else
+        NP.announceCurrent()
+    end
+end
+
+--- Config CLI: '!npconfig show|set <k> <v>|unset <k>|reset|help'
+function NP.configCli(input)
+    input = tostring(input or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local cmd, rest = input:match("^(%S+)%s*(.*)$")
+    if not cmd then
+        cmd, rest = "show", ""
+    end
+    cmd = cmd:lower()
+
+    local KEYMAP = {
+        key = "apiKey", apikey = "apiKey", api_key = "apiKey", api = "apiKey",
+        user = "user", username = "user", user_name = "user",
+        channel = "channel", chan = "channel",
+        template = "template", format = "template",
+    }
+
+    if cmd == "show" or cmd == "status" then
+        NP.echo("Last.fm user : "
+            .. ((NP.settings.user ~= "" and NP.settings.user) or "(not set)"))
+        NP.echo("API key      : " .. NP.maskSecret(NP.settings.apiKey))
+        NP.echo("Channel      : "
+            .. ((NP.settings.channel ~= "" and NP.settings.channel) or "say"))
+        NP.echo("Template     : " .. tostring(NP.settings.template))
+        return
+    end
+
+    if cmd == "set" then
+        local k, v = rest:match("^(%S+)%s*(.*)$")
+        if not k or v == "" then
+            NP.err("Usage: !npconfig set <key> <value>"
+                .. "  (keys: key, user, channel, template)")
+            return
+        end
+        local field = KEYMAP[k:lower()]
+        if not field then
+            NP.err("Unknown key '" .. k .. "'. Keys: key, user, channel, template.")
+            return
+        end
+        NP.settings[field] = v
+        NP.saveSettings()
+        if field == "apiKey" then
+            NP.echo("API key saved (" .. NP.maskSecret(v) .. ").")
+        else
+            NP.echo(field .. " = " .. v)
+        end
+        return
+    end
+
+    if cmd == "unset" then
+        local field = KEYMAP[rest:lower()]
+        if not field then
+            NP.err("Unknown key. Try '!npconfig help'.")
+            return
+        end
+        NP.settings[field] = NP.DEFAULTS[field]
+        NP.saveSettings()
+        NP.echo(field .. " cleared.")
+        return
+    end
+
+    if cmd == "reset" then
+        for k, v in pairs(NP.DEFAULTS) do
+            NP.settings[k] = v
+        end
+        NP.saveSettings()
+        NP.echo("Settings reset to defaults.")
+        return
+    end
+
+    if cmd == "help" then
+        NP.echo("Usage: !npconfig show | set <key> <value> | unset <key> | reset")
+        NP.echo("Keys: key (Last.fm API key), user (username),")
+        NP.echo("      channel (say/gossip/emote/... or 'display' for local-only),")
+        NP.echo("      template (placeholders: {artist} {title} {album})")
+        return
+    end
+
+    NP.err("Unknown command. Try '!npconfig help'.")
+end

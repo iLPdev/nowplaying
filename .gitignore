@@ -1,0 +1,17 @@
+# Build artifacts
+build/
+*.mpackage
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor / OS scratch
+.DS_Store
+*.swp
+*~
+
+# Local-only notes (never commit credentials or scratch)
+*.local.json
+notes/

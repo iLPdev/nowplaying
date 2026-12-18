@@ -1,0 +1,14 @@
+[
+  {
+    "name": "nowplaying",
+    "regex": "^!(?:np|song|nowplaying)(?:\\s+(.*))?$",
+    "isActive": "yes",
+    "isFolder": "no"
+  },
+  {
+    "name": "nowplaying_config",
+    "regex": "^!(?:npconfig|musicconfig)(?:\\s+(.*))?$",
+    "isActive": "yes",
+    "isFolder": "no"
+  }
+]
