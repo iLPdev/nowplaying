@@ -1,14 +1,17 @@
 # AGENTS.md — nowplaying
 
-Repo-specific invariants for the NowPlaying Mudlet package. Global session
-invariants live in `~/.hermes/SOUL.md`; this file governs this repo only.
+Repo-specific invariants for the NowPlaying Mudlet package. This package is
+fully independent: it targets the general Mudlet end-user public, carries no
+dependency on, code from, or namespacing shared with any other package.
+Global engineering invariants live in the engineering-protocol skill; this
+file governs this repo only.
 
 ## Build & Manifest
 - Python-driven build: `python3 build.py`; output is `build/nowplaying.mpackage`.
 - Manifest is `mfile` (JSON): package `nowplaying`, version `0.x.y-alpha`.
 - Aliases: `src/aliases/aliases.json` entries MUST have a matching
   `src/aliases/<name>.lua` handler (embedded as the alias script at build
-  time — NFS convention). Alias scripts read matches via the global
+  time). Alias scripts read matches via the global
   `matches` table (`matches[2]` = first capture group).
 - Lua style gate: `.luacheckrc` at repo root; keep it authoritative.
 

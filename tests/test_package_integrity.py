@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 NowPlaying :: Package Integrity Tests
-Mirrors the NFS verification conventions: manifest/version sync, source-tree
-completeness, alias regex behavior, archive structure, and secret hygiene.
+Manifest/version sync, source-tree completeness, alias regex behavior,
+archive structure, and secret hygiene.
 """
 
 import json

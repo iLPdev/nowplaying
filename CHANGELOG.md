@@ -9,9 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Initial package scaffold (`mfile`, `build.py`, `src/` tree):**
-  standard Mudlet `.mpackage` builder mirroring the NFS conventions
-  (mfile-driven manifest, `scripts.json`/`aliases.json` source trees,
-  profile-sandboxed resources).
+  standard Mudlet `.mpackage` builder (mfile-driven manifest,
+  `scripts.json`/`aliases.json` source trees, profile-sandboxed resources).
 - **Last.fm detection source (`src/scripts/01_lastfm.lua`):**
   on-demand `user.getRecentTracks` (limit 1) fetch via Mudlet 5.x
   event-based `getHTTP` (live-verified on 5.1.2), with `downloadFile` +
@@ -28,8 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `set`, `unset`, `reset`, `help`; credentials and preferences persist
   profile-locally via `yajl` JSON and are never committed.
 - **Mudlet 5.x `send()` compat shim (`src/scripts/00_init.lua`):**
-  one-argument `send(cmd)` defaults `showOnScreen=false` on Mudlet ≥ 5
-  (ported from NFS v0.35.6), guarded against hot-reload wrapper stacking.
+  one-argument `send(cmd)` defaults `showOnScreen=false` on Mudlet ≥ 5,
+  guarded against hot-reload wrapper stacking.
 - **Verification harness:** `scripts/verify.sh` (unittest discovery, build,
   archive-structure checks, optional luacheck), package-integrity and
   release-notes tests, `scripts/hotreload.py` live-reload bridge via the
