@@ -34,6 +34,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Copyright (C)` line, and the README gains the matching Copyleft badge and
   a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
 
+### Fixed
+- **Last.fm HTTP error surface (live-verified Mudlet 5.1.2):** 4xx responses
+  (invalid key = HTTP 403 `{"error":10}`) arrive via `sysGetHttpError`
+  WITHOUT the JSON body on both `getHTTP` and `downloadFile`, so the friendly
+  JSON-error path is unreachable for real API errors. The bodyless error
+  handler now (a) never echoes the event name Mudlet passes as arg #1 (it
+  leaked live as "Last.fm request failed: sysGetHttpError"), (b) redacts the
+  request URL from echoed messages (it embeds the API key), and (c) surfaces
+  HTTP 401/403 with a credential hint plus the free ListenBrainz path, per
+  the source-neutral identity invariant. New tests:
+  `tests/test_lastfm_error_surface.py`.
+
 ## [0.3.1-alpha] - 2026-12-19
 
 ### Added

@@ -105,10 +105,14 @@ function NP.lastfm.resolve(body)
 
     if data.error then
         -- Last.fm signals failures as {"error": code, "message": "..."}
-        -- (e.g. an invalid API key arrives as HTTP 400 with a JSON error).
-        -- Since 2026-12-01 all read methods (incl. user.getRecentTracks)
-        -- require Pro on the key's account; blocked calls arrive as
-        -- {"error": 33, "message": "Pro Required"} — credentials are fine.
+        -- (live-verified 2026-12-19: an invalid API key is HTTP 403 with
+        -- {"error":10,...}). NOTE: on Mudlet 5.x the 4xx body is NOT
+        -- delivered -- getHTTP/downloadFile raise the error event without
+        -- it -- so onHttpError covers the bodyless case; this branch fires
+        -- only when a body does arrive. Since 2026-12-01 all read methods
+        -- (incl. user.getRecentTracks) require Pro on the key's account;
+        -- blocked calls arrive as {"error": 33, "message": "Pro Required"}
+        -- — credentials are fine.
         if tostring(data.error) == "33" then
             NP.err("Last.fm error: " .. tostring(data.message or "Pro Required"))
             NP.echo("Last.fm now requires a Pro subscription for API read")
@@ -225,14 +229,31 @@ function NP.lastfm.onHttpError(...)
     if not NP.http.inflight or NP.http.owner ~= "lastfm" then
         return
     end
-    local msg
+    -- Live-verified on Mudlet 5.1.2: the event name itself arrives as an
+    -- argument, and the transfer-error string embeds the request URL --
+    -- which contains the API key. Skip event names and whole-string URLs,
+    -- and redact any embedded URL before echoing. 4xx bodies are NOT
+    -- delivered on 5.x (getHTTP AND downloadFile both drop them), so
+    -- surface the status code instead of the unreachable JSON error body.
+    local msg, status
     for _, s in ipairs(stringsOnly(...)) do
-        if not s:match("^https?://") and not s:find("audioscrobbler", 1, true) then
-            msg = s
+        if s ~= "sysGetHttpError" and s ~= "sysDownloadError"
+            and not s:match("^https?://") then
+            status = tonumber(s:match("status code (%d+)"))
+            msg = s:gsub("https?://[^%s]+", "<url>")
             break
         end
     end
-    NP.err("Last.fm request failed" .. (msg and (": " .. msg) or "."))
+    if status == 401 or status == 403 then
+        NP.err("Last.fm rejected the request (HTTP " .. status .. "): the API")
+        NP.err("key is invalid, or read access needs a Pro subscription.")
+        NP.echo("Check credentials with '!npconfig show' -- or switch to the")
+        NP.echo("free ListenBrainz source: !npconfig set source listenbrainz")
+    elseif msg then
+        NP.err("Last.fm request failed: " .. msg)
+    else
+        NP.err("Last.fm request failed.")
+    end
     NP.lastfm.resolve(nil)
 end
 
