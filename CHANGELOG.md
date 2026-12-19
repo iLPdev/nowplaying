@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the `Copyleft (ɔ) 2026 iLPdev (Stack)` header line in place of the standard
   `Copyright (C)` line, and the README gains the matching Copyleft badge and
   a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
+- **Last.fm "not configured" hint now offers the free path:** alongside the
+  API-key/Pro requirement it points end-users at ListenBrainz
+  (`!npconfig set source listenbrainz`), so the paid wall is never the last
+  word shown (source-neutral identity invariant).
 
 ## [0.3.1-alpha] - 2026-12-19
 
