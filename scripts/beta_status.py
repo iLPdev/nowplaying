@@ -27,6 +27,9 @@ from release_notes import extract as changelog_section  # noqa: E402
 
 GH_REPO = "iLPdev/nowplaying"
 OWNER = "ilpdev"
+# Bots (dependabot[bot], github-actions[bot], ...) are not external
+# validation — the criterion is contact with a real person's profile.
+BOT_SUFFIX = "[bot]"
 # Keep a Changelog maintenance-only sections; Removed/Deprecated/anything
 # else in a release section means the config/schema churned -> streak break.
 MAINTENANCE_SECTIONS = {"Added", "Changed", "Fixed"}
@@ -108,11 +111,17 @@ def check_external_validation():
         issues = gh_get(f"/repos/{GH_REPO}/issues?state=all&per_page=50")
     except Exception as exc:
         return None, f"GitHub API unavailable ({exc})"
-    external_people = [c for c in contribs if isinstance(c, dict) and str(c.get("login", "")).lower() != OWNER]
+    external_people = [
+        c for c in contribs
+        if isinstance(c, dict)
+        and str(c.get("login", "")).lower() != OWNER
+        and not str(c.get("login", "")).lower().endswith(BOT_SUFFIX)
+    ]
     external_issues = [
         i for i in issues
         if isinstance(i, dict) and "pull_request" not in i
         and str(i.get("user", {}).get("login", "")).lower() != OWNER
+        and not str(i.get("user", {}).get("login", "")).lower().endswith(BOT_SUFFIX)
     ]
     stars = repo.get("stargazers_count", "?") if isinstance(repo, dict) else "?"
     if external_people or external_issues:
