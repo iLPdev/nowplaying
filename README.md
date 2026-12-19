@@ -125,6 +125,10 @@ python3 build.py        # build build/nowplaying.mackage only
 ```
 
 See `AGENTS.md` for repo invariants and `CHANGELOG.md` for history.
+Pull requests are reviewed by CodeRabbit (`.coderabbit.yaml`; draft PRs
+are skipped). While the repo has fewer than 10 stars, start a review by
+commenting `@coderabbitai review` on the PR; at 10+ stars reviews run
+automatically.
 
 ## License
 
