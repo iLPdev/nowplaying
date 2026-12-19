@@ -69,9 +69,29 @@ function NP.announceCurrent()
     end
 end
 
---- Alias entry point: '!np' / '!song' / '!nowplaying' [refresh]
+--- Full command reference: '!np help' (or any announce alias + 'help'/'?').
+function NP.showHelp()
+    NP.echo("NowPlaying commands:")
+    NP.echo("  !np / !song / !nowplaying     announce the current track")
+    NP.echo("  !np refresh                   force a fresh fetch, then announce")
+    NP.echo("  !np help                      show this help")
+    NP.echo("  !npconfig show                show settings (API key masked)")
+    NP.echo("  !npconfig set <key> <value>   set user, source, key, channel, template")
+    NP.echo("  !npconfig unset <key>         clear a setting back to default")
+    NP.echo("  !npconfig reset               reset all settings to defaults")
+    NP.echo("  !npconfig help                config-specific help")
+    NP.echo("First time?  !npconfig set user <your-username>")
+end
+
+--- Alias entry point: '!np' / '!song' / '!nowplaying' [refresh|help]
 function NP.announceNow(arg)
     arg = tostring(arg or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower()
+
+    -- Help is always available, even before the package is configured.
+    if arg == "help" or arg == "?" then
+        NP.showHelp()
+        return
+    end
 
     if not NP.isConfigured() then
         NP.echo("Not configured yet. Run:")

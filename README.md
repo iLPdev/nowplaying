@@ -1,7 +1,7 @@
 # 🎵 NowPlaying
 ### Alias-triggered now-playing announcements for MUDs
 
-[![Version](https://img.shields.io/badge/version-0.2.0--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
+[![Version](https://img.shields.io/badge/version-0.2.1--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
 [![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
@@ -73,6 +73,7 @@ and are never part of the package.
 |---|---|
 | `!np`, `!song`, `!nowplaying` | Announce the current track on the configured channel |
 | `!np refresh` | Force a fresh fetch from the active source before announcing |
+| `!np help` | Show every available command |
 | `!npconfig show / set / unset / reset / help` | Configure source, username, channel, template |
 
 ## How it works

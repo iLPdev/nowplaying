@@ -22,6 +22,14 @@ def _read(path):
         return f.read()
 
 
+def _lua_function(src, name):
+    """Return the body of top-level Lua function `name`; fail if absent."""
+    m = re.search(r"function " + re.escape(name) + r"\(.*?\nend\n", src, re.DOTALL)
+    if m is None:
+        raise AssertionError(f"function {name} not found in source")
+    return m.group(0)
+
+
 class TestManifest(unittest.TestCase):
     def setUp(self):
         self.mfile = json.loads(_read(os.path.join(REPO, "mfile")))
@@ -199,6 +207,34 @@ class TestListenbrainzSource(unittest.TestCase):
         src = _read(os.path.join(SRC, "scripts", "03_listenbrainz.lua"))
         self.assertRegex(src, r"data\.message or data\.error",
                          'LB errors arrive as {"code":n,"error":"msg"}')
+
+
+class TestHelpCommand(unittest.TestCase):
+    """'!np help' must list every command and never announce a track."""
+
+    def test_show_help_defined(self):
+        src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
+        self.assertIn("function NP.showHelp", src,
+                      "NP.showHelp() must be defined in 02_announce.lua")
+
+    def test_announce_now_short_circuits_help(self):
+        src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
+        body = _lua_function(src, "NP.announceNow")
+        self.assertRegex(body, r'==\s*"help"',
+                         "announceNow must special-case the 'help' argument")
+        self.assertIn("NP.showHelp()", body,
+                      "announceNow must invoke NP.showHelp() for 'help'")
+
+    def test_help_lists_config_commands(self):
+        src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
+        body = _lua_function(src, "NP.showHelp")
+        for cmd in ("!np refresh", "!npconfig", "channel", "template"):
+            self.assertIn(cmd, body, f"help output should mention '{cmd}'")
+
+    def test_readme_documents_help_command(self):
+        readme = _read(os.path.join(REPO, "README.md"))
+        self.assertIn("!np help", readme,
+                      "README must document the !np help command")
 
 
 if __name__ == "__main__":
