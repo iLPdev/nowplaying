@@ -331,6 +331,15 @@ class TestLocalFirstDefaults(unittest.TestCase):
                          "an NP-table guard survives reinstall and silently "
                          "suppresses the banner on every later install")
 
+    def test_lastfm_unconfigured_hint_offers_free_listenbrainz(self):
+        # The Last.fm 'not configured' path tells users reads need a key and a
+        # Pro subscription; it must also point them at the free ListenBrainz
+        # path so end-users are never nudged toward a paid plan by default.
+        src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
+        self.assertRegex(src, r"set source listenbrainz",
+                         "the Last.fm not-configured hint must offer the free "
+                         "ListenBrainz path to end-users")
+
 
 if __name__ == "__main__":
     unittest.main()

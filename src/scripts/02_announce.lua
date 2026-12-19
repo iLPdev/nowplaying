@@ -99,6 +99,8 @@ function NP.announceNow(arg)
         if NP.activeSource() == NP.lastfm then
             NP.echo("  !npconfig set key ***")
             NP.echo("(Last.fm reads need an API key — and a Pro subscription.)")
+            NP.echo("Free alternative (no key, no Pro):")
+            NP.echo("  !npconfig set source listenbrainz")
         end
         return
     end
