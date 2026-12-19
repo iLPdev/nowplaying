@@ -5,13 +5,25 @@ name: release
 # are not sanctioned (asset == tagged tree, by construction).
 # See AGENTS.md "Release" and the engineering-protocol skill.
 #
-# Injection note: only GITHUB_REF_NAME (maintainer-pushed tag) flows into
-# shell via env/quoting — no untrusted event input is interpolated into run:.
+# Injection note: only maintainer-controlled values flow into the shell —
+# GITHUB_REF_NAME (pushed tag) and the workflow_dispatch tag input (dispatch
+# requires repo write access). No untrusted event input is interpolated.
 
 on:
   push:
     tags:
       - "v*"
+  # Manual fallback for the tag-push token defect: tag-push runs have been
+  # observed receiving a job token that api.github.com rejects with 401
+  # (runs 50533273188, 50534328026, 2026-12-19), while branch-push runs
+  # authenticate fine. Dispatching with the tag input checks out that exact
+  # tag and runs the identical verify + build, so the release asset stays
+  # CI-built from the tagged commit.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. v0.3.1-alpha)"
+        required: true
 
 permissions:
   contents: write
@@ -19,9 +31,15 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      # Set only on workflow_dispatch runs; tag-push runs fall back to
+      # GITHUB_REF_NAME inside the stage step and create_release.py.
+      RELEASE_TAG: ${{ github.event.inputs.tag }}
     steps:
       - name: Check out repository (exact tagged commit)
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -39,7 +57,8 @@ jobs:
 
       - name: Stage release assets (versioned .mpackage + SHA256SUMS + notes)
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          TAG="${RELEASE_TAG:-$GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
           cp build/nowplaying.mpackage "build/nowplaying-${VERSION}.mpackage"
           (cd build && sha256sum "nowplaying-${VERSION}.mpackage" > SHA256SUMS.txt)
           python3 scripts/release_notes.py "$VERSION" > release_notes.md
@@ -52,4 +71,4 @@ jobs:
       - name: Create GitHub release (prerelease for -alpha/-beta/-rc)
         env:
           GH_TOKEN: "*** secrets.GITHUB_TOKEN }}"
-        run: python3 scripts/create_release.py "${GITHUB_REF_NAME#v}"
+        run: python3 scripts/create_release.py

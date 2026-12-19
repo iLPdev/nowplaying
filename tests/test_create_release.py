@@ -56,6 +56,44 @@ class TestCreateRelease(unittest.TestCase):
                          "gh release create 401s with the automatic token")
         self.assertIn("scripts/create_release.py", workflow)
         self.assertIn("GH_TOKEN", workflow)
+        # dispatch fallback must pass the tag through to the script
+        self.assertIn("workflow_dispatch", workflow)
+        self.assertIn("RELEASE_TAG", workflow)
+
+
+class TestTagVersionResolution(unittest.TestCase):
+    """RELEASE_TAG (dispatch input) wins; tag-push runs use the ref name."""
+
+    def _with_env(self, env, fn):
+        keys = ("RELEASE_TAG", "GITHUB_REF_NAME")
+        old = {k: os.environ.get(k) for k in keys}
+        for k, v in env.items():
+            os.environ[k] = v
+        try:
+            return fn()
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_dispatch_tag_wins_and_strips_v(self):
+        tag, version = self._with_env(
+            {"RELEASE_TAG": "v1.2.3-beta", "GITHUB_REF_NAME": "main"},
+            CR.resolve_tag_version)
+        self.assertEqual((tag, version), ("v1.2.3-beta", "1.2.3-beta"))
+
+    def test_ref_name_fallback_without_dispatch(self):
+        tag, version = self._with_env(
+            {"RELEASE_TAG": "", "GITHUB_REF_NAME": "v9.9.9"},
+            CR.resolve_tag_version)
+        self.assertEqual((tag, version), ("v9.9.9", "9.9.9"))
+
+    def test_missing_tag_exits(self):
+        with self.assertRaises(SystemExit):
+            self._with_env({"RELEASE_TAG": "", "GITHUB_REF_NAME": ""},
+                           CR.resolve_tag_version)
 
 
 if __name__ == "__main__":
