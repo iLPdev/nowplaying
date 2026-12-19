@@ -22,6 +22,16 @@ file governs this repo only.
 - Nothing ships or commits until verify.sh is fully green. After a green
   build, run `./scripts/hotreload.py` to push into the live Mudlet session.
 
+## Release (tag-triggered, CI-built)
+- Pushing a `v*` tag runs `.github/workflows/release.yml`: verify gate →
+  build → stage `nowplaying-<version>.mpackage` + `SHA256SUMS.txt` →
+  `gh release create` (marked prerelease for `-alpha`/`-beta`/`-rc` tags).
+- Release notes come from `CHANGELOG.md` via `scripts/release_notes.py
+  <version>` — never hand-written, never divergent.
+- Never hand-build or hand-upload release assets. The CI-built asset is the
+  only sanctioned artifact: it is byte-identical to the tagged tree by
+  construction.
+
 ## Runtime Invariants (non-negotiable)
 - **Alias-triggered only.** Never auto-announce on track change, never poll
   on a timer, never send MUD traffic from a background path. Spam protection

@@ -1,0 +1,60 @@
+name: release
+
+# Tag-triggered release: the .mpackage is built from the exact tagged commit
+# in CI and the GitHub release is created automatically. Hand-uploaded assets
+# are not sanctioned (asset == tagged tree, by construction).
+# See AGENTS.md "Release" and the engineering-protocol skill.
+#
+# Injection note: only GITHUB_REF_NAME (maintainer-pushed tag) flows into
+# shell via env/quoting — no untrusted event input is interpolated into run:.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository (exact tagged commit)
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lua 5.1 + LuaRocks + luacheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1 liblua5.1-0-dev luarocks
+          sudo luarocks --lua-version=5.1 install luacheck
+
+      - name: Run verification gate (tests + build + archive checks + luacheck)
+        run: ./scripts/verify.sh
+
+      - name: Stage release assets (versioned .mpackage + SHA256SUMS + notes)
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp build/nowplaying.mpackage "build/nowplaying-${VERSION}.mpackage"
+          (cd build && sha256sum "nowplaying-${VERSION}.mpackage" > SHA256SUMS.txt)
+          python3 scripts/release_notes.py "$VERSION" > release_notes.md
+
+      - name: Create GitHub release (prerelease for -alpha/-beta/-rc)
+        env:
+          GH_TOKEN: "*** secrets.GITHUB_TOKEN }}"
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PRERELEASE=""
+          case "$VERSION" in
+            *alpha*|*beta*|*rc*) PRERELEASE="--prerelease" ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" \
+            "build/nowplaying-${VERSION}.mpackage" \
+            "build/SHA256SUMS.txt" \
+            --notes-file release_notes.md \
+            $PRERELEASE

@@ -1,0 +1,32 @@
+name: "Feature request"
+description: "Suggest an improvement for NowPlaying"
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do that NowPlaying doesn't support today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: >
+        Keep the package invariants in mind — alias-triggered only,
+        source-neutral (ListenBrainz/Last.fm today), credentials stay
+        profile-local.
+    validations:
+      required: true
+  - type: checkboxes
+    id: invariants
+    attributes:
+      label: Invariant check
+      options:
+        - label: This does not require auto-announce on track change or timer polling
+          required: true
+        - label: This does not require storing credentials outside the profile-local settings file
+          required: true

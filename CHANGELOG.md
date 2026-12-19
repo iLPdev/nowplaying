@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 
+## [Unreleased]
+
+### Added
+- **Tag-triggered release workflow (`.github/workflows/release.yml`):** a
+  `v*` tag push runs the verify gate, builds the `.mpackage` from the exact
+  tagged commit in CI, and creates the GitHub release with `SHA256SUMS.txt`
+  attached; notes are extracted from this file via `scripts/release_notes.py`.
+  Hand-uploaded assets are no longer sanctioned (asset == tagged tree by
+  construction). `-alpha`/`-beta`/`-rc` tags are marked prerelease.
+- **Repo governance set:** issue templates (bug/feature forms encoding the
+  repo invariants), PR template checklist, `CODEOWNERS`, `dependabot.yml`
+  (github-actions, weekly), and repository topics for discoverability.
+
 ## [0.3.0-alpha] - 2026-12-18
 
 ### Added

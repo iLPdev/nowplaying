@@ -1,0 +1,46 @@
+name: "Bug report"
+description: "Something is broken in NowPlaying"
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug! **Strip any API keys or tokens from pasted output before posting.**
+  - type: input
+    id: mudlet-version
+    attributes:
+      label: Mudlet version
+      description: "Help → About, or `echo(getMudletVersion())` in the main console"
+      placeholder: "e.g. 5.1.2"
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: NowPlaying version
+      description: "The version shown in Mudlet's package manager"
+      placeholder: "e.g. 0.3.0-alpha"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you typed, what you expected, what actually happened.
+      placeholder: |
+        1. Ran `!np`
+        2. Expected: ...
+        3. Got: ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-report checks
+      options:
+        - label: I removed all API keys/tokens from pasted output
+          required: true
+        - label: This is not a request for automatic announcements or timer polling (NowPlaying is alias-triggered by design)
+          required: true
