@@ -34,6 +34,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Copyright (C)` line, and the README gains the matching Copyleft badge and
   a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
 
+### Fixed
+- **Release workflow credential (`scripts/create_release.py`):** the
+  automatic workflow token is rejected by api.github.com with HTTP 401 on
+  this repo's release runs (6/6, 2026-12-19 — first contact: earlier
+  releases were cut locally). Release creation now authenticates with the
+  maintainer PAT via the `RELEASE_TOKEN` repo secret, keeping the automatic
+  token as fallback; the token check prints its verdict plus token length,
+  so empty vs. rejected credentials are one log read apart.
+
 ## [0.3.1-alpha] - 2026-12-19
 
 ### Added

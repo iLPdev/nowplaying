@@ -59,6 +59,10 @@ class TestCreateRelease(unittest.TestCase):
         # dispatch fallback must pass the tag through to the script
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("RELEASE_TAG", workflow)
+        # maintainer-PAT secret is the primary credential; the automatic
+        # workflow token stays wired as fallback
+        self.assertIn("RELEASE_TOKEN", workflow)
+        self.assertIn("secrets.RELEASE_TOKEN", workflow)
 
 
 class TestTagVersionResolution(unittest.TestCase):
@@ -94,6 +98,65 @@ class TestTagVersionResolution(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self._with_env({"RELEASE_TAG": "", "GITHUB_REF_NAME": ""},
                            CR.resolve_tag_version)
+
+
+class TestResolveToken(unittest.TestCase):
+    """RELEASE_TOKEN (maintainer PAT secret) wins over the automatic
+    workflow token, which api.github.com rejects with 401 on release runs;
+    missing both exits."""
+
+    def _with_env(self, env, fn):
+        keys = ("RELEASE_TOKEN", "GH_TOKEN")
+        old = {k: os.environ.get(k) for k in keys}
+        for k, v in env.items():
+            os.environ[k] = v
+        try:
+            return fn()
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_release_token_wins(self):
+        token = self._with_env(
+            {"RELEASE_TOKEN": "pat-a", "GH_TOKEN": "job-b"},
+            CR.resolve_token)
+        self.assertEqual(token, "pat-a")
+
+    def test_falls_back_to_workflow_token(self):
+        token = self._with_env(
+            {"RELEASE_TOKEN": "", "GH_TOKEN": "job-b"},
+            CR.resolve_token)
+        self.assertEqual(token, "job-b")
+
+    def test_missing_token_exits(self):
+        with self.assertRaises(SystemExit):
+            self._with_env({"RELEASE_TOKEN": "", "GH_TOKEN": ""},
+                           CR.resolve_token)
+
+
+    def test_workflow_token_env_lines_are_real_expressions(self):
+        """Regression guard for the release-401 root cause: the token env
+        lines must be real GitHub secret expressions, never literals.
+        Chat-channel redaction once replaced them with literal asterisk
+        garbage, so CI sent that literal string as the Bearer token and
+        every release run 401'd (six runs, 2026-12-19)."""
+        path = os.path.join(REPO, ".github", "workflows", "release.yml")
+        with open(path, "r", encoding="utf-8") as fh:
+            content = fh.read()
+        open_expr = chr(36) + chr(123) + chr(123)
+        close_expr = chr(125) + chr(125)
+        checked = 0
+        for line in content.splitlines():
+            s = line.strip()
+            if s.startswith("RELEASE_TOKEN:") or s.startswith("GH_TOKEN:"):
+                checked += 1
+                self.assertIn(open_expr, s,
+                              "env line is literal garbage, not an expression")
+                self.assertTrue(s.endswith(close_expr + '"'), s)
+        self.assertEqual(checked, 2, "expected exactly two token env lines")
 
 
 if __name__ == "__main__":
