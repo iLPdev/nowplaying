@@ -125,6 +125,8 @@ python3 build.py        # build build/nowplaying.mackage only
 ```
 
 See `AGENTS.md` for repo invariants and `CHANGELOG.md` for history.
+Pull requests are automatically reviewed by CodeRabbit (config:
+`.coderabbit.yaml`).
 
 ## License
 
