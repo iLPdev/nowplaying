@@ -17,6 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Repo governance set:** issue templates (bug/feature forms encoding the
   repo invariants), PR template checklist, `CODEOWNERS`, `dependabot.yml`
   (github-actions, weekly), and repository topics for discoverability.
+- **`ROADMAP.md` per the engineering-protocol documentation triad:** full
+  horizon, the `0.9.0-beta` beta exit criteria, and deferred items (local
+  video/media detection deferred until after alpha). The README Roadmap
+  section now points to it.
+- **`scripts/beta_status.py` — beta-readiness checker:** evaluates the
+  machine-checkable subset of the `0.9.0-beta` exit criteria (CI green on
+  main, clean alpha streak, external validation) against the public GitHub
+  API; `--cron` mode prints only when beta-ready, and network failures
+  degrade to "unknown", never to a false pass. A weekly Hermes watch runs
+  it silently so promotion never passes unnoticed.
 
 ## [0.3.0-alpha] - 2026-12-18
 

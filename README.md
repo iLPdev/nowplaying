@@ -110,11 +110,9 @@ and are never part of the package.
 
 ## Roadmap
 
-- [x] **v0.1** — Last.fm music detection, alias-triggered announcements
-- [x] **v0.2** — ListenBrainz source (free default) beside Last.fm (Pro)
-- [x] **v0.3** — first-run onboarding, CI verification, public release hygiene
-- [ ] Local video/media detection (OS media API helper, filename parsing)
-- [ ] Additional scrobble/last.fm-adjacent sources
+See [`ROADMAP.md`](ROADMAP.md) for the full horizon, the `0.9.0-beta` exit
+criteria, and deferred items. Local video/media detection is deferred until
+after alpha.
 
 ## Development
 
@@ -122,6 +120,7 @@ and are never part of the package.
 ./scripts/verify.sh     # tests + build + archive checks (the gate)
 ./scripts/hotreload.py  # green build -> live reinstall in your Mudlet session
 python3 build.py        # build build/nowplaying.mackage only
+python3 scripts/beta_status.py  # 0.9.0-beta readiness checklist (see ROADMAP.md)
 ```
 
 See `AGENTS.md` for repo invariants and `CHANGELOG.md` for history.
