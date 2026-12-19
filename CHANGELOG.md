@@ -33,22 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the `Copyleft (ɔ) 2026 iLPdev (Stack)` header line in place of the standard
   `Copyright (C)` line, and the README gains the matching Copyleft badge and
   a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
-- **Last.fm "not configured" hint now offers the free path:** alongside the
-  API-key/Pro requirement it points end-users at ListenBrainz
-  (`!npconfig set source listenbrainz`), so the paid wall is never the last
-  word shown (source-neutral identity invariant).
-
-### Fixed
-- **Last.fm HTTP error surface (live-verified Mudlet 5.1.2):** 4xx responses
-  (invalid key = HTTP 403 `{"error":10}`) arrive via `sysGetHttpError`
-  WITHOUT the JSON body on both `getHTTP` and `downloadFile`, so the friendly
-  JSON-error path is unreachable for real API errors. The bodyless error
-  handler now (a) never echoes the event name Mudlet passes as arg #1 (it
-  leaked live as "Last.fm request failed: sysGetHttpError"), (b) redacts the
-  request URL from echoed messages (it embeds the API key), and (c) surfaces
-  HTTP 401/403 with a credential hint plus the free ListenBrainz path, per
-  the source-neutral identity invariant. New tests:
-  `tests/test_lastfm_error_surface.py`.
 
 ## [0.3.1-alpha] - 2026-12-19
 
@@ -66,12 +50,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no longer broadcasts via `gossip` on the first `!np` — public channels
   (`say`/`gossip`/`emote`) are opt-in via `!npconfig set channel`
   (spam-protection invariant). Existing profile settings are untouched.
+- **Last.fm "not configured" hint now offers the free path:** alongside the
+  API-key/Pro requirement it points end-users at ListenBrainz
+  (`!npconfig set source listenbrainz`), so the paid wall is never the last
+  word shown (source-neutral identity invariant).
 
 ### Fixed
 - **Onboarding banner no longer suppressed on reinstall:** the once-per-install
   guard lived on the `NP` table, which survives uninstall/reinstall inside one
   Mudlet runtime, so every later install (including hot reloads) printed
   nothing. The guard is now a per-load file local — exactly once per install.
+- **Last.fm HTTP error surface (live-verified Mudlet 5.1.2):** 4xx responses
+  (invalid key = HTTP 403 `{"error":10}`) arrive via `sysGetHttpError`
+  WITHOUT the JSON body on both `getHTTP` and `downloadFile`, so the friendly
+  JSON-error path is unreachable for real API errors. The bodyless error
+  handler now (a) never echoes the event name Mudlet passes as arg #1 (it
+  leaked live as "Last.fm request failed: sysGetHttpError"), (b) redacts the
+  request URL from echoed messages (it embeds the API key), and (c) surfaces
+  HTTP 401/403 with a credential hint plus the free ListenBrainz path, per
+  the source-neutral identity invariant. New tests:
+  `tests/test_lastfm_error_surface.py`.
+- **Hot-reload preserves user settings:** `scripts/hotreload.py` stashes
+  `settings.json` outside the package dir before `uninstallPackage()` (which
+  wipes it on Mudlet 5.1.2) and restores it after `installPackage()`, so
+  credentials and source selection survive every reload.
 
 ## [0.3.0-alpha] - 2026-12-18
 
