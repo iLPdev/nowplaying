@@ -2,7 +2,7 @@
   "package": "nowplaying",
   "title": "NowPlaying",
   "description": "Alias-triggered now-playing announcements for MUDs, powered by ListenBrainz (free) or Last.fm",
-  "version": "0.2.1-alpha",
+  "version": "0.2.2-alpha",
   "author": "iLPdev (Stack)",
   "license": "GPL-3.0",
   "icon": "nowplaying/resources/icon.png",

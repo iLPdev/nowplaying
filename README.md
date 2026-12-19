@@ -1,7 +1,7 @@
 # 🎵 NowPlaying
 ### Alias-triggered now-playing announcements for MUDs
 
-[![Version](https://img.shields.io/badge/version-0.2.1--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
+[![Version](https://img.shields.io/badge/version-0.2.2--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
 [![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
@@ -83,8 +83,8 @@ and are never part of the package.
     your most recent listen — public reads, no key required.
   - **Last.fm**: `user.getRecentTracks` (limit 1), checking the
     `@attr nowplaying="true"` flag.
-- If nothing is playing right now, the most recent track is announced
-  prefixed with `(last played)`.
+- Announce lines begin with a `[Now Playing]` or `[Last Played]` marker;
+  if nothing is playing right now, the most recent track is used.
 - Results are cached for 2 minutes, so repeat `!np` calls are instant;
   `!np refresh` bypasses the cache.
 - On-demand fetch only — no background polling, no timers, no automatic

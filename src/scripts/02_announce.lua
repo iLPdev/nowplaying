@@ -61,11 +61,11 @@ function NP.announceCurrent()
         return
     end
     if track.nowplaying then
-        NP.dispatch(NP.formatTrack(track))
+        NP.dispatch("[Now Playing] " .. NP.formatTrack(track))
     else
         -- Nothing flagged as scrobbling right now; fall back to the most
         -- recent scrobbled track so the alias always gives a useful answer.
-        NP.dispatch("(last played) " .. NP.formatTrack(track))
+        NP.dispatch("[Last Played] " .. NP.formatTrack(track))
     end
 end
 

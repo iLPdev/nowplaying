@@ -237,5 +237,22 @@ class TestHelpCommand(unittest.TestCase):
                       "README must document the !np help command")
 
 
+class TestAnnounceMarker(unittest.TestCase):
+    """Announce lines lead with a state-aware [Now Playing]/[Last Played] marker."""
+
+    def test_announce_current_uses_markers(self):
+        src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
+        body = _lua_function(src, "NP.announceCurrent")
+        self.assertIn("[Now Playing]", body,
+                      "now-playing announces must lead with '[Now Playing]'")
+        self.assertIn("[Last Played]", body,
+                      "fallback announces must lead with '[Last Played]'")
+
+    def test_old_last_played_prefix_removed(self):
+        src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
+        self.assertNotIn('"(last played) "', src,
+                         "the old '(last played)' prefix should be replaced")
+
+
 if __name__ == "__main__":
     unittest.main()
