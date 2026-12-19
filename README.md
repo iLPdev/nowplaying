@@ -31,6 +31,15 @@ official Spotify integration), then in-game:
 !npconfig set user <your-listenbrainz-username>
 ```
 
+**Getting your plays there (phone-only).** If you listen on your phone rather
+than a desktop, you need a scrobbler to forward plays to ListenBrainz. A
+verified option on Android is **Pano Scrobbler** (Play Store, package
+`com.arn.scrobble`): it watches playback on the device and forwards each play
+to a service you choose — pick **ListenBrainz** and sign in with the account
+you'll name above. Every player on the phone (including the Spotify app) then
+scrobbles automatically. Confirm plays are landing at
+`listenbrainz.org/user/<you>` before running `!np`.
+
 **Last.fm — alternative.** Needs an API key from
 <https://www.last.fm/api/account/create>:
 
