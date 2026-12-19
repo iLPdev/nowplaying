@@ -31,6 +31,10 @@ file governs this repo only.
 - Never hand-build or hand-upload release assets. The CI-built asset is the
   only sanctioned artifact: it is byte-identical to the tagged tree by
   construction.
+- Stage promotion follows the engineering-protocol Pre-Release Lifecycle
+  standard: `0.9.0-beta` is the feature-complete milestone (testing/polish),
+  `1.0.0` the first stable tag. The written beta exit criteria live in
+  `ROADMAP.md` (the horizon document; the README points to it).
 
 ## Runtime Invariants (non-negotiable)
 - **Alias-triggered only.** Never auto-announce on track change, never poll

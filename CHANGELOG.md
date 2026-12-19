@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Repo governance set:** issue templates (bug/feature forms encoding the
   repo invariants), PR template checklist, `CODEOWNERS`, `dependabot.yml`
   (github-actions, weekly), and repository topics for discoverability.
+- **`ROADMAP.md` per the engineering-protocol documentation triad:** full
+  horizon, the `0.9.0-beta` beta exit criteria, and deferred items (local
+  video/media detection deferred until after alpha). The README Roadmap
+  section now points to it.
 
 ## [0.3.0-alpha] - 2026-12-18
 
