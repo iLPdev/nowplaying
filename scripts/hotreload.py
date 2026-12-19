@@ -56,6 +56,19 @@ def main():
     lua_code = f"""
 local url = "http://{TAILSCALE_IP}:{PORT}/nowplaying.mpackage"
 local dest = getMudletHomeDir() .. "/nowplaying_hotreload.mpackage"
+local bak = getMudletHomeDir() .. "/np_settings_backup.json"
+
+-- uninstallPackage wipes the package home dir (incl. nowplaying/settings.json,
+-- live-verified 5.1.2), so stash the user's settings OUTSIDE it and restore
+-- them after the fresh install.
+local f = io.open(getMudletHomeDir() .. "/nowplaying/settings.json", "r")
+if f then
+    local data = f:read("*a")
+    f:close()
+    local g = io.open(bak, "w")
+    if g then g:write(data) g:close() end
+end
+
 downloadFile(dest, url)
 
 local handlerId = "NP_fresh_reload_" .. os.time()
@@ -68,6 +81,19 @@ registerNamedEventHandler("nowplaying", handlerId, "sysDownloadDone", function(_
         cecho("<gold>[Hot-Reload]<reset> Installing fresh package from " .. dest .. "...\\n")
         installPackage(dest)
         tempTimer(1.0, function()
+            -- Restore stashed settings (uninstall deleted the package dir)
+            pcall(function()
+                local g = io.open(bak, "r")
+                if g then
+                    local data = g:read("*a")
+                    g:close()
+                    NP.ensureSettingsDir()
+                    local h = io.open(NP.settingsFile, "w")
+                    if h then h:write(data) h:close() end
+                    NP.loadSettings()
+                    pcall(os.remove, bak)
+                end
+            end)
             cecho("<green>[Hot-Reload]<reset> nowplaying v" .. (NP and NP.version or "?") .. " installed!\\n")
             pcall(os.remove, dest)
         end)
