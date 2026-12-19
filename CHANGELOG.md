@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   degrade to "unknown", never to a false pass. A weekly Hermes watch runs
   it silently so promotion never passes unnoticed.
 
+### Changed
+- **License notice aligned with the NFS convention:** `LICENSE` now carries
+  the `Copyleft (ɔ) 2026 iLPdev (Stack)` header line in place of the standard
+  `Copyright (C)` line, and the README gains the matching Copyleft badge and
+  a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
+
 ## [0.3.0-alpha] - 2026-12-18
 
 ### Added

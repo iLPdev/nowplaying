@@ -5,6 +5,7 @@
 [![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
+[![Copyleft](https://img.shields.io/badge/copyleft-%C9%94%202026%20iLPdev%20(Stack)-lightgrey.svg?style=flat-square)](https://github.com/iLPdev/nowplaying)
 
 Type `!np` in Mudlet and your currently-scrobbling track gets announced on
 the channel you choose. Detection is powered by **ListenBrainz** (free, no
@@ -129,6 +130,9 @@ are skipped). While the repo has fewer than 10 stars, start a review by
 commenting `@coderabbitai review` on the PR; at 10+ stars reviews run
 automatically.
 
-## License
+## 📜 License & Copyleft
 
-GPL-3.0 — see [LICENSE](LICENSE).
+**Copyleft (ɔ) 2026 iLPdev (Stack)**  
+Licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for details.
+
+*For proprietary licensing, dual-licensing terms, or commercial inquiries, contact iLPdev (Stack).*
