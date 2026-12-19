@@ -44,17 +44,12 @@ jobs:
           (cd build && sha256sum "nowplaying-${VERSION}.mpackage" > SHA256SUMS.txt)
           python3 scripts/release_notes.py "$VERSION" > release_notes.md
 
+      # gh release create got 401 "Bad credentials" with the automatic
+      # workflow token (2026-12-19, two runs, first API call each time),
+      # while the same token authenticates for CodeQL uploads in sibling
+      # workflows. This step talks to the REST API directly (documented
+      # Bearer scheme) and prints the API's verdict on the token up front.
       - name: Create GitHub release (prerelease for -alpha/-beta/-rc)
         env:
           GH_TOKEN: "*** secrets.GITHUB_TOKEN }}"
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          PRERELEASE=""
-          case "$VERSION" in
-            *alpha*|*beta*|*rc*) PRERELEASE="--prerelease" ;;
-          esac
-          gh release create "$GITHUB_REF_NAME" \
-            "build/nowplaying-${VERSION}.mpackage" \
-            "build/SHA256SUMS.txt" \
-            --notes-file release_notes.md \
-            $PRERELEASE
+        run: python3 scripts/create_release.py "${GITHUB_REF_NAME#v}"
