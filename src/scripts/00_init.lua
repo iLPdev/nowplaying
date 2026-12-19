@@ -8,7 +8,7 @@
 -- to other players.
 
 NP = NP or {}
-NP.version = "0.3.0-alpha"
+NP.version   = "0.3.1-alpha"
 
 -- =============================================================================
 -- Mudlet 5.x Compatibility: One-Argument send() Regression
@@ -58,9 +58,10 @@ NP.DEFAULTS = {
     -- (API key required; reads need a Last.fm Pro subscription).
     source = "listenbrainz",
     -- "" / "say"  -> plain say
-    -- "display"   -> local echo only (test without announcing)
+    -- "display"   -> local echo only (the default: a fresh install never
+    --                broadcasts unbidden — spam-protection invariant)
     -- anything else -> sent as "<channel> <line>" (e.g. "gossip", "emote")
-    channel = "gossip",
+    channel = "display",
     template = "{artist} - {title}",
 }
 

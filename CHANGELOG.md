@@ -34,6 +34,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Copyright (C)` line, and the README gains the matching Copyleft badge and
   a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
 
+## [0.3.1-alpha] - 2026-12-19
+
+### Added
+- **Load-time configuration hint (`04_onboard.lua`):** while the package is
+  unconfigured, every script load prints one local line pointing at
+  `!npconfig set user <username>` — a fresh install is never silent, and the
+  hint goes quiet once configured. Local display only (alias-triggered
+  invariant holds).
+- **The install banner now documents the announce channel** and states that
+  announcements are local-only by default.
+
+### Changed
+- **Default announce channel is now `display` (local-only):** a fresh install
+  no longer broadcasts via `gossip` on the first `!np` — public channels
+  (`say`/`gossip`/`emote`) are opt-in via `!npconfig set channel`
+  (spam-protection invariant). Existing profile settings are untouched.
+
+### Fixed
+- **Onboarding banner no longer suppressed on reinstall:** the once-per-install
+  guard lived on the `NP` table, which survives uninstall/reinstall inside one
+  Mudlet runtime, so every later install (including hot reloads) printed
+  nothing. The guard is now a per-load file local — exactly once per install.
+
 ## [0.3.0-alpha] - 2026-12-18
 
 ### Added

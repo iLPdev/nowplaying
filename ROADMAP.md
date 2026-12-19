@@ -14,7 +14,7 @@ user-facing change).
 | `0.9.0-beta` | **Feature-complete milestone: testing and polish** |
 | `1.0.0` | First stable public production release |
 
-Current stage: **alpha — active feature development** (`0.3.0-alpha`).
+Current stage: **alpha — active feature development** (`0.3.1-alpha`).
 
 ## Beta exit criteria (`0.9.0-beta`)
 

@@ -1,7 +1,7 @@
 # 🎵 NowPlaying
 ### Alias-triggered now-playing announcements for MUDs
 
-[![Version](https://img.shields.io/badge/version-0.3.0--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
+[![Version](https://img.shields.io/badge/version-0.3.1--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
 [![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
@@ -26,7 +26,9 @@ you type the alias, so they never feel like spam to other players.
 ## First-time setup
 
 On first install, NowPlaying prints the two-step getting-started guide in
-your main window — set your username, then announce.
+your main window — set your username, then announce. Announcements are
+local-only (`display`) until you pick a channel, and while the package is
+unconfigured every load prints a one-line reminder of the first step.
 
 **ListenBrainz — free, default.** No API key, no subscription. Create a free
 account at <https://listenbrainz.org>, point a scrobbler at it (or use the
@@ -64,7 +66,7 @@ Optional tuning:
 
 ```
 !npconfig set source listenbrainz|lastfm   -- detection backend (default: listenbrainz)
-!npconfig set channel gossip          -- say | gossip | emote | display (local-only)
+!npconfig set channel gossip          -- say | gossip | emote | display (local-only, the default)
 !npconfig set template {artist} — {title}   -- placeholders: {artist} {title} {album}
 !npconfig show                        -- review current settings (API key masked)
 ```
