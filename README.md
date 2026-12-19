@@ -120,6 +120,7 @@ after alpha.
 ./scripts/verify.sh     # tests + build + archive checks (the gate)
 ./scripts/hotreload.py  # green build -> live reinstall in your Mudlet session
 python3 build.py        # build build/nowplaying.mackage only
+python3 scripts/beta_status.py  # 0.9.0-beta readiness checklist (see ROADMAP.md)
 ```
 
 See `AGENTS.md` for repo invariants and `CHANGELOG.md` for history.

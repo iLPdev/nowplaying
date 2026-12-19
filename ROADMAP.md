@@ -43,6 +43,12 @@ Promotion mechanics (already in place): one commit bumping `mfile`,
 `.mpackage`, marks the release prerelease, and generates notes from the
 CHANGELOG. GA is the first suffix-less tag after polish.
 
+The machine-checkable subset (criteria 4–6) is evaluated by
+`scripts/beta_status.py` (public GitHub API; `--cron` mode speaks only when
+beta-ready, network failures degrade to "unknown"). A weekly Hermes watch
+runs it, so promotion never passes unnoticed; criteria 1–3 stay manual
+judgment calls.
+
 ## Deferred — not in alpha scope
 
 - **Local video/media detection** (OS media API helper, filename parsing) —
