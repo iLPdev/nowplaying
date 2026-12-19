@@ -133,7 +133,7 @@ function NP.lastfm.resolve(body)
     end
 end
 
-function NP.lastfm.resolveFailure(reason)
+function NP.lastfm.resolveFailure(_reason)
     if NP.pendingAnnounce then
         NP.pendingAnnounce = false
         NP.echo("Announcement cancelled (fetch failed).")

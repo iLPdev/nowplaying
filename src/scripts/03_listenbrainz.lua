@@ -177,7 +177,7 @@ function NP.listenbrainz.resolve(body)
     end
 end
 
-function NP.listenbrainz.resolveFailure(reason)
+function NP.listenbrainz.resolveFailure(_reason)
     if NP.pendingAnnounce then
         NP.pendingAnnounce = false
         NP.echo("Announcement cancelled (fetch failed).")
