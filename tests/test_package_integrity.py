@@ -302,5 +302,35 @@ class TestFirstRunOnboarding(unittest.TestCase):
                          re.IGNORECASE)
 
 
+class TestLocalFirstDefaults(unittest.TestCase):
+    """A fresh install must never broadcast to the MUD unbidden (spam-
+    protection invariant): the announce channel defaults to local-only
+    'display', onboarding documents it, and an unconfigured load is never
+    silent."""
+
+    def test_default_channel_is_display(self):
+        init = _read(os.path.join(SRC, "scripts", "00_init.lua"))
+        self.assertRegex(init, r'channel\s*=\s*"display"',
+                         "NP.DEFAULTS.channel must default to local-only 'display'")
+
+    def test_onboarding_banner_documents_channel(self):
+        src = _read(os.path.join(SRC, "scripts", "04_onboard.lua"))
+        self.assertRegex(src, r"!npconfig set channel",
+                         "onboarding must show the channel command")
+
+    def test_load_time_hint_when_unconfigured(self):
+        src = _read(os.path.join(SRC, "scripts", "04_onboard.lua"))
+        self.assertRegex(src, r"not\s+NP\.isConfigured\(\)",
+                         "load-time hint must fire only while unconfigured")
+
+    def test_onboard_guard_is_per_load_not_per_table(self):
+        src = _read(os.path.join(SRC, "scripts", "04_onboard.lua"))
+        self.assertRegex(src, r"local\s+_onboarded",
+                         "once-per-install guard must be a per-load file local")
+        self.assertNotIn("NP._onboarded", src,
+                         "an NP-table guard survives reinstall and silently "
+                         "suppresses the banner on every later install")
+
+
 if __name__ == "__main__":
     unittest.main()
