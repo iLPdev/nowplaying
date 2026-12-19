@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0/).
 
+## [0.3.0-alpha] - 2026-12-18
+
+### Added
+- **First-run onboarding (`src/scripts/04_onboard.lua`):** `sysInstallPackage`
+  prints the two-step getting-started guide (`!npconfig set user <you>`, then
+  `!np`) exactly once per install — display-only, never fetches, never
+  announces, never emits MUD traffic (alias-triggered invariant holds).
+- **CI verification gate (`.github/workflows/verify.yml`):** every push/PR
+  runs the full `verify.sh` suite — unittest discovery, build, archive
+  structure checks, and luacheck (Lua 5.1 via luarocks) on a GitHub runner.
+- **`SECURITY.md`:** private disclosure path plus the package's credential
+  handling guarantees (profile-local keys, masked display, HTTPS-only,
+  owner-gated HTTP).
+- **`.coderabbit.yaml`:** CodeRabbit review configuration (chill profile,
+  build artifacts excluded) for the public repo.
+- **GitHub Releases:** tagged releases ship `nowplaying.mpackage` as a
+  release asset — one-click install from any Mudlet client.
+
 ## [0.2.2-alpha] - 2026-12-18
 
 ### Changed

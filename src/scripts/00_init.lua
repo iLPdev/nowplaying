@@ -8,7 +8,7 @@
 -- to other players.
 
 NP = NP or {}
-NP.version = "0.2.2-alpha"
+NP.version = "0.3.0-alpha"
 
 -- =============================================================================
 -- Mudlet 5.x Compatibility: One-Argument send() Regression

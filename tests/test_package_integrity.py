@@ -134,7 +134,7 @@ class TestBuild(unittest.TestCase):
 
             xml = zf.read("nowplaying.xml").decode("utf-8")
             for script in ("00_init", "01_lastfm", "02_announce",
-                           "03_listenbrainz"):
+                           "03_listenbrainz", "04_onboard"):
                 self.assertIn(script, xml, f"script '{script}' not embedded")
             for alias in ("nowplaying", "nowplaying_config"):
                 self.assertIn(alias, xml, f"alias '{alias}' not embedded")
@@ -252,6 +252,54 @@ class TestAnnounceMarker(unittest.TestCase):
         src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
         self.assertNotIn('"(last played) "', src,
                          "the old '(last played)' prefix should be replaced")
+
+
+class TestFirstRunOnboarding(unittest.TestCase):
+    """sysInstallPackage onboarding: print the getting-started steps once
+    per install, display-only — it must never fetch, announce, or send MUD
+    traffic (alias-triggered invariant)."""
+
+    MODULE = os.path.join(SRC, "scripts", "04_onboard.lua")
+
+    def test_module_registered_in_scripts_json(self):
+        items = json.loads(_read(os.path.join(SRC, "scripts", "scripts.json")))
+        self.assertIn("04_onboard", [i["name"] for i in items])
+
+    def test_install_hook_uses_named_handler(self):
+        src = _read(self.MODULE)
+        self.assertIn("sysInstallPackage", src,
+                      "onboarding must hook sysInstallPackage")
+        self.assertIn("registerNamedEventHandler", src,
+                      "onboarding must register a named event handler")
+        self.assertNotIn("registerAnonymousEventHandler", src,
+                         "anonymous handlers leak on uninstall")
+
+    def test_onboarding_points_to_first_steps(self):
+        src = _read(self.MODULE)
+        self.assertIn("!npconfig set user", src,
+                      "onboarding must show the user-setup command")
+        self.assertIn("!np", src,
+                      "onboarding must show the announce command")
+
+    def test_onboarding_is_display_only(self):
+        src = _read(self.MODULE)
+        for forbidden in ("announceNow", "getHTTP", "downloadFile",
+                          "openTcp", "openHttps"):
+            self.assertNotIn(forbidden, src,
+                             f"onboarding must not trigger '{forbidden}'")
+        # No MUD sends: onboarding only echoes into the local window.
+        self.assertNotIn("send(", src,
+                         "onboarding must never send MUD traffic")
+
+    def test_onboarding_is_idempotent(self):
+        src = _read(self.MODULE)
+        self.assertIn("_onboarded", src,
+                      "onboarding must guard against repeat printing")
+
+    def test_readme_documents_first_run_guide(self):
+        readme = _read(os.path.join(REPO, "README.md"))
+        self.assertRegex(readme, r"prints (the )?(two-step|getting-started)",
+                         re.IGNORECASE)
 
 
 if __name__ == "__main__":

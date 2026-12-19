@@ -1,7 +1,7 @@
 # 🎵 NowPlaying
 ### Alias-triggered now-playing announcements for MUDs
 
-[![Version](https://img.shields.io/badge/version-0.2.2--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
+[![Version](https://img.shields.io/badge/version-0.3.0--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
 [![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
@@ -18,10 +18,14 @@ you type the alias, so they never feel like spam to other players.
 
 ## Install
 
-1. Grab `build/nowplaying.mpackage` (or a release asset once published).
+1. Grab `nowplaying.mpackage` from the [latest release](https://github.com/iLPdev/nowplaying/releases)
+   — or build it yourself with `python3 build.py` (output: `build/nowplaying.mpackage`).
 2. In Mudlet: *Packages → Install* (or drag the file onto Mudlet).
 
 ## First-time setup
+
+On first install, NowPlaying prints the two-step getting-started guide in
+your main window — set your username, then announce.
 
 **ListenBrainz — free, default.** No API key, no subscription. Create a free
 account at <https://listenbrainz.org>, point a scrobbler at it (or use the
@@ -108,6 +112,7 @@ and are never part of the package.
 
 - [x] **v0.1** — Last.fm music detection, alias-triggered announcements
 - [x] **v0.2** — ListenBrainz source (free default) beside Last.fm (Pro)
+- [x] **v0.3** — first-run onboarding, CI verification, public release hygiene
 - [ ] Local video/media detection (OS media API helper, filename parsing)
 - [ ] Additional scrobble/last.fm-adjacent sources
 
