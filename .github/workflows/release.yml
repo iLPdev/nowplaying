@@ -13,12 +13,10 @@ on:
   push:
     tags:
       - "v*"
-  # Manual fallback for the tag-push token defect: tag-push runs have been
-  # observed receiving a job token that api.github.com rejects with 401
-  # (runs 50533273188, 50534328026, 2026-12-19), while branch-push runs
-  # authenticate fine. Dispatching with the tag input checks out that exact
-  # tag and runs the identical verify + build, so the release asset stays
-  # CI-built from the tagged commit.
+  # Manual release path: dispatching with the tag input checks out that
+  # exact tag and runs the identical verify + build, so the release asset
+  # stays CI-built from the tagged commit. Kept for re-running a release
+  # without moving the tag.
   workflow_dispatch:
     inputs:
       tag:
@@ -63,12 +61,15 @@ jobs:
           (cd build && sha256sum "nowplaying-${VERSION}.mpackage" > SHA256SUMS.txt)
           python3 scripts/release_notes.py "$VERSION" > release_notes.md
 
-      # gh release create got 401 "Bad credentials" with the automatic
-      # workflow token (2026-12-19, two runs, first API call each time),
-      # while the same token authenticates for CodeQL uploads in sibling
-      # workflows. This step talks to the REST API directly (documented
-      # Bearer scheme) and prints the API's verdict on the token up front.
+      # The automatic workflow token gets HTTP 401 "Bad credentials" from
+      # api.github.com on this repo's release runs (6/6, 2026-12-19). The
+      # repo is public, so checkout success never proved it worked; past
+      # releases were cut locally with the maintainer PAT. That PAT is now
+      # the primary credential via the RELEASE_TOKEN repo secret; the
+      # automatic token stays wired as fallback. The script prints the
+      # API's verdict (and token length) up front.
       - name: Create GitHub release (prerelease for -alpha/-beta/-rc)
         env:
-          GH_TOKEN: "*** secrets.GITHUB_TOKEN }}"
+          RELEASE_TOKEN: "${{ secrets.RELEASE_TOKEN }}"
+          GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
         run: python3 scripts/create_release.py
