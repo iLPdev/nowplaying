@@ -29,12 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it silently so promotion never passes unnoticed.
 - **Dependabot auto-merge workflow (`.github/workflows/dependabot-auto-merge.yml`):**
   Dependabot PRs squash-merge automatically once every CI check completes
-  green (verify must pass) and CodeRabbit's review check concludes `success`
-  — the verify-gate invariant now extends to bot PRs. CodeRabbit skips
-  bot-authored PRs by design, so the workflow first re-requests a review
-  from `coderabbitai` (the documented trigger); if the review never runs,
-  the workflow fails loudly with manual-trigger instructions instead of
-  merging. `workflow_dispatch` backfills or re-runs for a given PR number.
+  green (verify must pass) — the verify-gate invariant now extends to bot
+  PRs. CodeRabbit is intentionally not a gate: it skips bot-authored PRs by
+  design and its review seat is paywalled, so requiring a review would
+  deadlock every Dependabot PR; its `skipped` check is ignored.
+  `workflow_dispatch` backfills or re-runs for a given PR number.
   A repo-wide regression guard (`tests/test_workflow_expressions.py`)
   asserts every workflow token env line is a real secret expression — the
   root cause of the release-401 defect above.
