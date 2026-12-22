@@ -38,16 +38,15 @@ file governs this repo only.
 
 ## CI Automation (Dependabot)
 - `.github/workflows/dependabot-auto-merge.yml` squash-merges Dependabot PRs
-  only when every CI check completes with no failures (verify must pass) AND
-  CodeRabbit's review check concludes `success` — the verification-gate
-  invariant extended to bot PRs. It never merges on a skipped or missing
-  CodeRabbit review.
-- CodeRabbit skips bot-authored PRs by design ("Bot user detected"); the
-  workflow re-requests a review from `coderabbitai` as the documented
-  trigger. If the review still doesn't run, the workflow fails loudly with
-  manual-trigger instructions; a human then checks "Trigger review" (or
-  comments `@coderabbitai review`) and re-runs the workflow via
-  `workflow_dispatch` with the PR number.
+  once every CI check completes with no failures (verify must pass) — the
+  verification-gate invariant extended to bot PRs. It never merges while any
+  check is pending or failed.
+- CodeRabbit is intentionally not a gate for bot PRs: it skips them by design
+  ("Bot user detected") and seat assignment is paywalled, so a review
+  requirement would deadlock every Dependabot PR. Its `skipped` check is
+  ignored by the gate (neither failed nor pending).
+- `workflow_dispatch` (with a PR number) backfills or re-runs the gate for a
+  given PR.
 
 ## Runtime Invariants (non-negotiable)
 - **Alias-triggered only.** Never auto-announce on track change, never poll

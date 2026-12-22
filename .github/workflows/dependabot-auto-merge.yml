@@ -1,16 +1,13 @@
 name: dependabot-auto-merge
 
-# Dependabot PRs merge automatically once every gate is green:
-#   1. every CI check run completes with no failures (verify must pass), and
-#   2. CodeRabbit's review check completes with conclusion=success.
+# Dependabot PRs merge automatically once every CI check completes with no
+# failures (verify must pass) — the verification-gate invariant extended to
+# bot PRs.
 #
-# CodeRabbit skips bot-authored PRs by design ("Bot user detected"), so this
-# workflow first re-requests a review from coderabbitai — the documented way
-# to force a full review. That request is best effort: the gate below still
-# refuses to merge if CodeRabbit never runs. If the review stays skipped,
-# trigger it manually (check "Trigger review" in CodeRabbit's skip comment,
-# or comment `@coderabbitai review`) and re-run this workflow via
-# workflow_dispatch with the PR number.
+# CodeRabbit is intentionally NOT a gate: it skips bot-authored PRs by design
+# ("Bot user detected") and assigning it a review seat is paywalled, so a
+# review requirement would deadlock every Dependabot PR. Its check reports
+# `skipped`, which this gate ignores (neither failed nor pending).
 #
 # Injection note: only the numeric PR number flows into the shell, validated
 # below; no untrusted event input is interpolated.
@@ -53,23 +50,7 @@ jobs:
           esac
           echo "number=$n" >> "$GITHUB_OUTPUT"
 
-      - name: Request CodeRabbit review (best-effort trigger)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          PR: ${{ steps.pr.outputs.number }}
-        run: |
-          # An explicit review request is the documented way to force a full
-          # CodeRabbit review; bot-authored PRs are otherwise auto-skipped.
-          # Best effort only — the gate still refuses to merge if CodeRabbit
-          # never runs, so a rejected request here is not fatal.
-          gh api --method POST "repos/$REPO/pulls/$PR/requested_reviewers" \
-              -f 'reviewers[]=coderabbitai[bot]' 2>/dev/null \
-          || gh api --method POST "repos/$REPO/pulls/$PR/requested_reviewers" \
-              -f 'reviewers[]=coderabbitai' 2>/dev/null \
-          || echo "::warning::could not request a CodeRabbit review; if it stays skipped, trigger it manually and re-run this workflow"
-
-      - name: Wait for CI + CodeRabbit gates, then squash-merge
+      - name: Wait for CI gates, then squash-merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -77,8 +58,6 @@ jobs:
         run: |
           set -u
           DEADLINE=$((SECONDS + 2400))    # 40-minute hard stop
-          SKIP_GRACE=1200                # 20 minutes for a human to trigger CodeRabbit
-          skipped_since=""
           while [ "$SECONDS" -lt "$DEADLINE" ]; do
             pr_json=$(gh api "repos/$REPO/pulls/$PR")
             state=$(jq -r '.state' <<<"$pr_json")
@@ -98,54 +77,31 @@ jobs:
             pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$checks")
             failed=$(jq '[.[] | select(.conclusion == "failure" or .conclusion == "action_required" or .conclusion == "timed_out" or .conclusion == "cancelled" or .conclusion == "startup_failure")] | length' <<<"$checks")
             verify_ok=$(jq '[.[] | select(.name == "verify" and .conclusion == "success")] | length' <<<"$checks")
-            r_status=$(jq -r '[.[] | select(.name == "CodeRabbit")][0].status // "missing"' <<<"$checks")
-            r_concl=$(jq -r '[.[] | select(.name == "CodeRabbit")][0].conclusion // "none"' <<<"$checks")
 
-            echo "sha=${sha:0:8} pending=$pending failed=$failed verify_ok=$verify_ok CodeRabbit=$r_status/$r_concl"
+            echo "sha=${sha:0:8} pending=$pending failed=$failed verify_ok=$verify_ok"
 
             if [ "$failed" -gt 0 ]; then
               echo "::error::a CI check failed — refusing to merge PR #$PR."
               exit 1
             fi
 
-            if [ "$r_status" = "completed" ]; then
-              case "$r_concl" in
-                success)
-                  if [ "$pending" -eq 0 ] && [ "$verify_ok" -gt 0 ]; then
-                    echo "All gates green (CI complete, CodeRabbit success); merging PR #$PR."
-                    if gh pr merge "$PR" --repo "$REPO" --squash --delete-branch; then
-                      echo "Merged PR #$PR (squash, branch deleted)."
-                      exit 0
-                    fi
-                    # Race: a concurrent run may have merged it first.
-                    if jq -e '.merged' >/dev/null <<<"$(gh api "repos/$REPO/pulls/$PR")"; then
-                      echo "PR #$PR was merged by a concurrent run; nothing more to do."
-                      exit 0
-                    fi
-                    echo "::error::merge failed (conflicts or branch protection?) — PR #$PR left open."
-                    exit 1
-                  fi
-                  # CodeRabbit passed but CI is still running; keep waiting.
-                  ;;
-                skipped)
-                  now=$SECONDS
-                  if [ -z "$skipped_since" ]; then
-                    skipped_since=$now
-                    echo "::warning::CodeRabbit skipped this bot-authored PR. Waiting up to ${SKIP_GRACE}s in case it is triggered manually; otherwise this run will fail with instructions."
-                  elif [ $((now - skipped_since)) -ge "$SKIP_GRACE" ]; then
-                    echo "::error::CodeRabbit review never ran (bot-PR skip). To proceed: open PR #$PR, check 'Trigger review' in CodeRabbit's skip comment (or comment '@coderabbitai review'), then re-run this workflow (Actions -> dependabot-auto-merge -> Run workflow, PR number $PR)."
-                    exit 1
-                  fi
-                  ;;
-                *)
-                  echo "::error::CodeRabbit review did not pass (conclusion: $r_concl) — refusing to merge PR #$PR."
-                  exit 1
-                  ;;
-              esac
+            if [ "$pending" -eq 0 ] && [ "$verify_ok" -gt 0 ]; then
+              echo "All gates green (CI complete, verify success); merging PR #$PR."
+              if gh pr merge "$PR" --repo "$REPO" --squash --delete-branch; then
+                echo "Merged PR #$PR (squash, branch deleted)."
+                exit 0
+              fi
+              # Race: a concurrent run may have merged it first.
+              if jq -e '.merged' >/dev/null <<<"$(gh api "repos/$REPO/pulls/$PR")"; then
+                echo "PR #$PR was merged by a concurrent run; nothing more to do."
+                exit 0
+              fi
+              echo "::error::merge failed (conflicts or branch protection?) — PR #$PR left open."
+              exit 1
             fi
 
             sleep 45
           done
 
-          echo "::error::timed out after 40 minutes waiting for gates (last state: CodeRabbit=$r_status/$r_concl, pending=$pending, failed=$failed) — PR #$PR left open."
+          echo "::error::timed out after 40 minutes waiting for CI (last state: pending=$pending, failed=$failed, verify_ok=$verify_ok) — PR #$PR left open."
           exit 1
