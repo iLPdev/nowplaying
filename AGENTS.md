@@ -36,6 +36,19 @@ file governs this repo only.
   `1.0.0` the first stable tag. The written beta exit criteria live in
   `ROADMAP.md` (the horizon document; the README points to it).
 
+## CI Automation (Dependabot)
+- `.github/workflows/dependabot-auto-merge.yml` squash-merges Dependabot PRs
+  only when every CI check completes with no failures (verify must pass) AND
+  CodeRabbit's review check concludes `success` — the verification-gate
+  invariant extended to bot PRs. It never merges on a skipped or missing
+  CodeRabbit review.
+- CodeRabbit skips bot-authored PRs by design ("Bot user detected"); the
+  workflow re-requests a review from `coderabbitai` as the documented
+  trigger. If the review still doesn't run, the workflow fails loudly with
+  manual-trigger instructions; a human then checks "Trigger review" (or
+  comments `@coderabbitai review`) and re-runs the workflow via
+  `workflow_dispatch` with the PR number.
+
 ## Runtime Invariants (non-negotiable)
 - **Alias-triggered only.** Never auto-announce on track change, never poll
   on a timer, never send MUD traffic from a background path. Spam protection
