@@ -1,4 +1,4 @@
-# 0.9.0-beta — Manual Criteria Checklist
+# Beta — Manual Criteria Checklist
 
 Companion to `ROADMAP.md`. Run once per release candidate on a live Mudlet
 5.x session, in a clean test profile. Every expected output below is quoted
@@ -78,7 +78,7 @@ Zero tribal knowledge: a first-time user follows only printed hints.
 | 2. Both sources live-verified | | | | |
 | 3. Onboarding solid | | | | |
 
-All three pass → `0.9.0-beta` is cut (tag `v0.9.0-beta`, CI builds the
-prerelease). External-validation criterion stays open until real users
-arrive — the Mudlet Package Repository submission
+All three pass → the beta release is cut (version per semver at promotion,
+CI builds the prerelease). External-validation criterion stays open until real
+users arrive — the Mudlet Package Repository submission
 (https://packages.mudlet.org/upload) is the planned route.

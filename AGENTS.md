@@ -32,8 +32,10 @@ file governs this repo only.
   only sanctioned artifact: it is byte-identical to the tagged tree by
   construction.
 - Stage promotion follows the engineering-protocol Pre-Release Lifecycle
-  standard: `0.9.0-beta` is the feature-complete milestone (testing/polish),
-  `1.0.0` the first stable tag. The written beta exit criteria live in
+  standard: the beta stage is the feature-complete milestone (testing/polish),
+  `1.0.0` the first stable tag. The beta version number is per semver at
+  promotion time — never pre-pinned (`0.9.0` was a placeholder, not a
+  commitment). The written beta exit criteria live in
   `ROADMAP.md` (the horizon document; the README points to it).
 
 ## CI Automation (Dependabot)
