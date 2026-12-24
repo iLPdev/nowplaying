@@ -8,11 +8,12 @@ Setup: install the CI-built `nowplaying-<version>.mpackage` (GitHub release
 asset, not a local build) into a **fresh test profile** via drag-and-drop or
 the Package Manager (Alt+O).
 
-> **Walk status:** running against the CI asset
-> `nowplaying-0.3.1-alpha.mpackage`. Tag `v0.3.1-alpha` (ddb7874) predates
-> `dd2675d` (load-time hint prefix fix), so the criterion 3 load-time-hint
-> item cannot pass on this asset — it needs the next release (v0.3.2-alpha,
-> tag-triggered).
+> **Walk status:** criterion 1 fully verified and criterion 2's ListenBrainz
+> path live-verified on the CI asset `nowplaying-0.3.1-alpha.mpackage`
+> (Mudlet 5.1.2). That tag predates `dd2675d` (load-time hint prefix fix),
+> so the criterion 3 load-time-hint item needs `0.3.2-alpha` — bumped in
+> this walk; test build delivered from main, official CI asset follows the
+> `v0.3.2-alpha` tag.
 
 ## 1. Config schema frozen
 
@@ -28,7 +29,7 @@ Judgment criterion — no machine gate.
 
 ### Environment
 
-- [ ] Mudlet 5.x (live-verified against 5.1.2; note the version tested).
+- [x] Mudlet 5.x — tested on 5.1.2 (Ubuntu 26.04.1, Qt 6.11.3).
 - [x] HTTP contract holds: `getHTTP` raises `sysGetHttpDone` /
       `sysGetHttpError`; no callback form used.
 
@@ -42,13 +43,20 @@ Judgment criterion — no machine gate.
 
 ### Last.fm (Pro)
 
+> Since 2026-12-01 Last.fm requires a Pro subscription for API-key creation
+> and for all read methods; blocked calls arrive as `{"error": 33,
+> "message": "Pro Required"}`. A non-Pro key cannot be obtained, so the
+> happy path is not live-verifiable — it stays covered by the unit tests.
+> The live checks below need no subscription.
+
 - [ ] `!npconfig set source lastfm` + `!npconfig set key ***` accepted.
 - [ ] `!npconfig show` masks the key to the last 4 chars.
-- [ ] `!np` announces via Last.fm.
-- [ ] Bad key → HTTP 400 path surfaces Last.fm's message plus a credential
-      hint ("check your credentials with '!npconfig show'"), never a raw
-      stack trace.
-- [ ] Pro-wall path suggests switching: `!npconfig set source listenbrainz`.
+- [ ] Garbage key → HTTP 401/403 bodyless path: "the API key is invalid, or
+      read access needs a Pro subscription" + the free ListenBrainz switch
+      hint; never a raw stack trace or the Mudlet event name.
+- [ ] Old free (non-Pro) key → error 33 path: "Last.fm now requires a Pro
+      subscription for API read" + README pointer, credentials flagged fine.
+- [ ] ~~`!np` announces via Last.fm~~ — N/A live (paywalled); unit-tested.
 
 ### Announce channels
 
