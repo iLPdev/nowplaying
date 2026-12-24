@@ -54,5 +54,5 @@ registerNamedEventHandler("nowplaying", "NP.onboard", "sysInstallPackage", NP.on
 -- forgot" gap. No MUD traffic, no background path (alias-triggered invariant
 -- holds); silent once the package is configured.
 if NP and NP.isConfigured and not NP.isConfigured() then
-    NP.echo("[NowPlaying] Not configured yet — start with: !npconfig set user <username>")
+    NP.echo("Not configured yet — start with: !npconfig set user <username>")
 end
