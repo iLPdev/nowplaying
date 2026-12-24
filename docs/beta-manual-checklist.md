@@ -8,14 +8,15 @@ Setup: install the CI-built `nowplaying-<version>.mpackage` (GitHub release
 asset, not a local build) into a **fresh test profile** via drag-and-drop or
 the Package Manager (Alt+O).
 
-> **Walk status:** criterion 1 fully verified and criterion 2's ListenBrainz
-> path live-verified on the CI asset `nowplaying-0.3.1-alpha.mpackage`
-> (Mudlet 5.1.2). The walk on the local `0.3.2-alpha` build verified the
-> criterion 3 load-time hint (exactly one line) and `!np help`, and found
-> one defect: the ListenBrainz bodyless-404 path leaked the raw event name
-> (`sysGetHttpError`) for an unknown user — fixed pre-tag with a 404
-> unknown-user branch and a regression test. Re-test the fake-user path on
-> the rebuilt artifact; official CI asset follows the `v0.3.2-alpha` tag.
+> **Walk status:** criteria 1 and 3 fully verified and signed off (see the
+> sign-off table). Criterion 2 is partial: the ListenBrainz path was
+> live-verified on `0.3.1-alpha`; on the rebuilt `0.3.2-alpha` artifact
+> (`adc412e`) the fake-user path re-tested clean — the bodyless-404 defect
+> it exposed was fixed pre-tag with a regression test (PR #25). Remaining
+> criterion 2 items: owner-gated double `!np`, the Last.fm key paths
+> (masking, garbage key, error 33), and `channel say` on a MUD connection.
+> The `v0.3.2-alpha` tag cuts when those pass; the official CI asset
+> follows the tag.
 
 ## 1. Config schema frozen
 
@@ -66,33 +67,36 @@ Judgment criterion — no machine gate.
       traffic.
 - [ ] `!npconfig set channel say` (test in a controlled MUD) routes the
       announcement through `say`.
-- [ ] `!npconfig reset` returns to defaults; settings file is
-      profile-local (`getMudletHomeDir()/nowplaying/settings.json`).
+- [x] `!npconfig reset` returns to defaults; settings file is
+      profile-local (`getMudletHomeDir()/nowplaying/settings.json`) — reset
+      live-verified; path enforced at `00_init.lua:70-71`.
 
 ## 3. Onboarding solid
 
 Zero tribal knowledge: a first-time user follows only printed hints.
 
-- [ ] Fresh install prints the onboarding banner: thanks + two-step guide
+- [x] Fresh install prints the onboarding banner: thanks + two-step guide
       (`!npconfig set user <username>` then `!np`) + channel note +
       `!np help` / `!npconfig show` pointers.
-- [ ] While unconfigured, each script load prints one line:
+- [x] While unconfigured, each script load prints one line:
       `[NowPlaying] Not configured yet — start with: !npconfig set user <username>`
       and nothing else (no MUD traffic).
-- [ ] `!np` while unconfigured → human-readable prompts covering: set user,
+- [x] `!np` while unconfigured → human-readable prompts covering: set user,
       set key, or `!npconfig set source listenbrainz`.
 - [x] `!np help` lists: show, set, unset, reset; plus the first-time pointer.
-- [ ] Unknown user → error hints `'!npconfig set user <name>'`, no stack.
-- [ ] Reinstall in the same Mudlet runtime does not stack duplicate banners
-      (per-install guard) and reinstall still shows the banner once.
+- [x] Unknown user → error hints `'!npconfig set user <name>'`, no stack —
+      re-tested clean on the rebuilt `0.3.2-alpha` artifact (`adc412e`).
+- [x] Reinstall in the same Mudlet runtime does not stack duplicate banners
+      (per-install guard) and reinstall still shows the banner once —
+      verified on the same profile, same runtime.
 
 ## Sign-off
 
 | Criterion | Pass | Mudlet version | Date | Notes |
 |---|---|---|---|---|
-| 1. Config schema frozen | | | | |
-| 2. Both sources live-verified | | | | |
-| 3. Onboarding solid | | | | |
+| 1. Config schema frozen | ✓ | 5.1.2 | 2026-12-24 | Verified during the walk (0.3.1 → 0.3.2-alpha) |
+| 2. Both sources live-verified | | | | Partial — ListenBrainz path done; owner gate, Last.fm key paths, `channel say` pending |
+| 3. Onboarding solid | ✓ | 5.1.2 | 2026-12-24 | Verified on rebuilt `0.3.2-alpha` (`adc412e`); bodyless-404 defect fixed pre-tag (PR #25) |
 
 All three pass → the beta release is cut (version per semver at promotion,
 CI builds the prerelease). External-validation criterion stays open until real
