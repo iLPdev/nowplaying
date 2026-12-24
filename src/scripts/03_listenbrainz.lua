@@ -246,14 +246,30 @@ function NP.listenbrainz.onHttpError(...)
     if not NP.http.inflight or NP.http.owner ~= "listenbrainz" then
         return
     end
-    local msg
+    -- Live-verified on Mudlet 5.1.2 (same contract as 01_lastfm.lua): the
+    -- event name arrives as a handler argument and the transfer-error string
+    -- embeds the request URL. 4xx bodies are NOT delivered on 5.x, so the
+    -- status code is the only signal — surface it, never the event name
+    -- (it did, live: "ListenBrainz request failed: sysGetHttpError").
+    local msg, status
     for _, s in ipairs(stringsOnly(...)) do
-        if not s:match("^https?://") and not s:find("listenbrainz", 1, true) then
-            msg = s
+        if s ~= "sysGetHttpError" and s ~= "sysDownloadError"
+            and not s:match("^https?://") then
+            status = tonumber(s:match("status code (%d+)"))
+            msg = s:gsub("https?://[^%s]+", "<url>")
             break
         end
     end
-    NP.err("ListenBrainz request failed" .. (msg and (": " .. msg) or "."))
+    if status == 404 then
+        -- Unknown user: the bodyless 404 is the walk's actionable case.
+        NP.err("No ListenBrainz user '" .. tostring(NP.settings.user)
+            .. "' found.")
+        NP.echo("Check the username: !npconfig set user <name>")
+    elseif msg then
+        NP.err("ListenBrainz request failed: " .. msg)
+    else
+        NP.err("ListenBrainz request failed.")
+    end
     NP.listenbrainz.resolve(nil)
 end
 
