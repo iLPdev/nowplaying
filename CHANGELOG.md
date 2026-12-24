@@ -7,26 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2-alpha] - 2026-12-24
+
 ### Added
-- **Tag-triggered release workflow (`.github/workflows/release.yml`):** a
-  `v*` tag push runs the verify gate, builds the `.mpackage` from the exact
-  tagged commit in CI, and creates the GitHub release with `SHA256SUMS.txt`
-  attached; notes are extracted from this file via `scripts/release_notes.py`.
-  Hand-uploaded assets are no longer sanctioned (asset == tagged tree by
-  construction). `-alpha`/`-beta`/`-rc` tags are marked prerelease.
-- **Repo governance set:** issue templates (bug/feature forms encoding the
-  repo invariants), PR template checklist, `CODEOWNERS`, `dependabot.yml`
-  (github-actions, weekly), and repository topics for discoverability.
-- **`ROADMAP.md` per the engineering-protocol documentation triad:** full
-  horizon, the `0.9.0-beta` beta exit criteria, and deferred items (local
-  video/media detection deferred until after alpha). The README Roadmap
-  section now points to it.
-- **`scripts/beta_status.py` — beta-readiness checker:** evaluates the
-  machine-checkable subset of the `0.9.0-beta` exit criteria (CI green on
-  main, clean alpha streak, external validation) against the public GitHub
-  API; `--cron` mode prints only when beta-ready, and network failures
-  degrade to "unknown", never to a false pass. A weekly Hermes watch runs
-  it silently so promotion never passes unnoticed.
 - **Dependabot auto-merge workflow (`.github/workflows/dependabot-auto-merge.yml`):**
   Dependabot PRs squash-merge automatically once every CI check completes
   green (verify must pass) — the verify-gate invariant now extends to bot
@@ -36,22 +19,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `workflow_dispatch` backfills or re-runs for a given PR number.
   A repo-wide regression guard (`tests/test_workflow_expressions.py`)
   asserts every workflow token env line is a real secret expression — the
-  root cause of the release-401 defect above.
+  root cause of the release-401 defect fixed in 0.3.1-alpha.
+- **Manual beta criteria checklist (`docs/beta-manual-checklist.md`):**
+  sign-off companion to the ROADMAP beta exit criteria — config schema
+  frozen, both sources live-verified, onboarding solid — with every expected
+  output quoted from the shipped code, a live walk-status log, and a
+  sign-off table.
 
 ### Changed
-- **License notice aligned with the NFS convention:** `LICENSE` now carries
-  the `Copyleft (ɔ) 2026 iLPdev (Stack)` header line in place of the standard
-  `Copyright (C)` line, and the README gains the matching Copyleft badge and
-  a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
+- **Beta version de-pinned:** ROADMAP and README no longer pin `0.9.0-beta`;
+  the beta number follows semver at promotion time (`0.9.0` was a placeholder,
+  not a commitment). The written beta exit criteria stay in ROADMAP.
 
 ### Fixed
-- **Release workflow credential (`scripts/create_release.py`):** the
-  automatic workflow token is rejected by api.github.com with HTTP 401 on
-  this repo's release runs (6/6, 2026-12-19 — first contact: earlier
-  releases were cut locally). Release creation now authenticates with the
-  maintainer PAT via the `RELEASE_TOKEN` repo secret, keeping the automatic
-  token as fallback; the token check prints its verdict plus token length,
-  so empty vs. rejected credentials are one log read apart.
+- **Verify gate fails on silently skipped tests:** unittest discovery now
+  rejects a `skipped=[1-9]` result, so a suite that skips tests can no
+  longer masquerade as green.
+- **Onboarding load-time hint no longer double-prefixes:** the hint text
+  carried a hardcoded `[NowPlaying]` prefix on top of the printer's own, so
+  the unconfigured one-liner rendered twice; it is now exactly one line.
 
 ## [0.3.1-alpha] - 2026-12-19
 
@@ -63,6 +49,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   invariant holds).
 - **The install banner now documents the announce channel** and states that
   announcements are local-only by default.
+- **Tag-triggered release workflow (`.github/workflows/release.yml`):** a
+  `v*` tag push runs the verify gate, builds the `.mpackage` from the exact
+  tagged commit in CI, and creates the GitHub release with `SHA256SUMS.txt`
+  attached; notes are extracted from this file via `scripts/release_notes.py`.
+  Hand-uploaded assets are no longer sanctioned (asset == tagged tree by
+  construction). `-alpha`/`-beta`/`-rc` tags are marked prerelease.
+- **Repo governance set:** issue templates (bug/feature forms encoding the
+  repo invariants), PR template checklist, `CODEOWNERS`, `dependabot.yml`
+  (github-actions, weekly), and repository topics for discoverability.
+- **`ROADMAP.md` per the engineering-protocol documentation triad:** full
+  horizon, the beta exit criteria (then pinned to `0.9.0-beta`, de-pinned in
+  0.3.2-alpha), and deferred items (local video/media detection deferred
+  until after alpha). The README Roadmap section now points to it.
+- **`scripts/beta_status.py` — beta-readiness checker:** evaluates the
+  machine-checkable subset of the beta exit criteria (CI green on
+  main, clean alpha streak, external validation) against the public GitHub
+  API; `--cron` mode prints only when beta-ready, and network failures
+  degrade to "unknown", never to a false pass. A weekly Hermes watch runs
+  it silently so promotion never passes unnoticed.
 
 ### Changed
 - **Default announce channel is now `display` (local-only):** a fresh install
@@ -73,6 +78,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   API-key/Pro requirement it points end-users at ListenBrainz
   (`!npconfig set source listenbrainz`), so the paid wall is never the last
   word shown (source-neutral identity invariant).
+- **License notice aligned with the NFS convention:** `LICENSE` now carries
+  the `Copyleft (ɔ) 2026 iLPdev (Stack)` header line in place of the standard
+  `Copyright (C)` line, and the README gains the matching Copyleft badge and
+  a "License & Copyleft" section. The license itself is unchanged: GPL-3.0.
 
 ### Fixed
 - **Onboarding banner no longer suppressed on reinstall:** the once-per-install
@@ -93,6 +102,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `settings.json` outside the package dir before `uninstallPackage()` (which
   wipes it on Mudlet 5.1.2) and restores it after `installPackage()`, so
   credentials and source selection survive every reload.
+- **Release workflow credential (`scripts/create_release.py`):** the
+  automatic workflow token is rejected by api.github.com with HTTP 401 on
+  this repo's release runs (6/6, 2026-12-19 — first contact: earlier
+  releases were cut locally). Release creation now authenticates with the
+  maintainer PAT via the `RELEASE_TOKEN` repo secret, keeping the automatic
+  token as fallback; the token check prints its verdict plus token length,
+  so empty vs. rejected credentials are one log read apart.
 
 ## [0.3.0-alpha] - 2026-12-18
 
