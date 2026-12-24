@@ -8,14 +8,20 @@ Setup: install the CI-built `nowplaying-<version>.mpackage` (GitHub release
 asset, not a local build) into a **fresh test profile** via drag-and-drop or
 the Package Manager (Alt+O).
 
+> **Walk status:** running against the CI asset
+> `nowplaying-0.3.1-alpha.mpackage`. Tag `v0.3.1-alpha` (ddb7874) predates
+> `dd2675d` (load-time hint prefix fix), so the criterion 3 load-time-hint
+> item cannot pass on this asset — it needs the next release (v0.3.2-alpha,
+> tag-triggered).
+
 ## 1. Config schema frozen
 
 Judgment criterion — no machine gate.
 
-- [ ] No `settings.json` format change or `!npconfig` breakage since the last
+- [x] No `settings.json` format change or `!npconfig` breakage since the last
       release (check CHANGELOG for breaking config entries).
-- [ ] `!npconfig show` keys stable: user, source, key, channel, template.
-- [ ] A config written by the previous release loads without `!npconfig reset`
+- [x] `!npconfig show` keys stable: user, source, key, channel, template.
+- [x] A config written by the previous release loads without `!npconfig reset`
       churn.
 
 ## 2. Both sources live-verified
@@ -23,13 +29,13 @@ Judgment criterion — no machine gate.
 ### Environment
 
 - [ ] Mudlet 5.x (live-verified against 5.1.2; note the version tested).
-- [ ] HTTP contract holds: `getHTTP` raises `sysGetHttpDone` /
+- [x] HTTP contract holds: `getHTTP` raises `sysGetHttpDone` /
       `sysGetHttpError`; no callback form used.
 
 ### ListenBrainz (free default)
 
-- [ ] `!npconfig set user <real-username>` accepted.
-- [ ] `!np` announces the current/recent track (or the human-readable
+- [x] `!npconfig set user <real-username>` accepted.
+- [x] `!np` announces the current/recent track (or the human-readable
       "not listening" path if the account is idle — not an error).
 - [ ] Rapid double `!np` does not cross-fire responses (owner-gated
       `NP.http.owner`).
@@ -46,7 +52,7 @@ Judgment criterion — no machine gate.
 
 ### Announce channels
 
-- [ ] Default channel is `display`: `!np` output stays local, zero MUD
+- [x] Default channel is `display`: `!np` output stays local, zero MUD
       traffic.
 - [ ] `!npconfig set channel say` (test in a controlled MUD) routes the
       announcement through `say`.
@@ -65,7 +71,7 @@ Zero tribal knowledge: a first-time user follows only printed hints.
       and nothing else (no MUD traffic).
 - [ ] `!np` while unconfigured → human-readable prompts covering: set user,
       set key, or `!npconfig set source listenbrainz`.
-- [ ] `!np help` lists: show, set, unset, reset; plus the first-time pointer.
+- [x] `!np help` lists: show, set, unset, reset; plus the first-time pointer.
 - [ ] Unknown user → error hints `'!npconfig set user <name>'`, no stack.
 - [ ] Reinstall in the same Mudlet runtime does not stack duplicate banners
       (per-install guard) and reinstall still shows the banner once.
