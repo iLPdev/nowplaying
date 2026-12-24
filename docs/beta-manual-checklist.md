@@ -10,10 +10,12 @@ the Package Manager (Alt+O).
 
 > **Walk status:** criterion 1 fully verified and criterion 2's ListenBrainz
 > path live-verified on the CI asset `nowplaying-0.3.1-alpha.mpackage`
-> (Mudlet 5.1.2). That tag predates `dd2675d` (load-time hint prefix fix),
-> so the criterion 3 load-time-hint item needs `0.3.2-alpha` — bumped in
-> this walk; test build delivered from main, official CI asset follows the
-> `v0.3.2-alpha` tag.
+> (Mudlet 5.1.2). The walk on the local `0.3.2-alpha` build verified the
+> criterion 3 load-time hint (exactly one line) and `!np help`, and found
+> one defect: the ListenBrainz bodyless-404 path leaked the raw event name
+> (`sysGetHttpError`) for an unknown user — fixed pre-tag with a 404
+> unknown-user branch and a regression test. Re-test the fake-user path on
+> the rebuilt artifact; official CI asset follows the `v0.3.2-alpha` tag.
 
 ## 1. Config schema frozen
 

@@ -32,6 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not a commitment). The written beta exit criteria stay in ROADMAP.
 
 ### Fixed
+- **ListenBrainz HTTP error path no longer leaks the raw event name:**
+  live-verified on the 0.3.2-alpha test build — an unknown user (HTTP 404,
+  bodyless on Mudlet 5.x) rendered `ListenBrainz request failed:
+  sysGetHttpError`, the same defect class fixed in the Last.fm module. The
+  scan now skips event-name arguments, extracts the status code, redacts
+  embedded URLs, and a 404 branch surfaces the actionable unknown-user
+  hint (`tests/test_listenbrainz_error_surface.py`).
 - **Verify gate fails on silently skipped tests:** unittest discovery now
   rejects a `skipped=[1-9]` result, so a suite that skips tests can no
   longer masquerade as green.
