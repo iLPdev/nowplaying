@@ -113,7 +113,7 @@ and are never part of the package.
 
 ## Roadmap
 
-See [`ROADMAP.md`](ROADMAP.md) for the full horizon, the `0.9.0-beta` exit
+See [`ROADMAP.md`](ROADMAP.md) for the full horizon, the beta exit
 criteria, and deferred items. Local video/media detection is deferred until
 after alpha.
 
@@ -123,7 +123,7 @@ after alpha.
 ./scripts/verify.sh     # tests + build + archive checks (the gate)
 ./scripts/hotreload.py  # green build -> live reinstall in your Mudlet session
 python3 build.py        # build build/nowplaying.mackage only
-python3 scripts/beta_status.py  # 0.9.0-beta readiness checklist (see ROADMAP.md)
+python3 scripts/beta_status.py  # beta readiness checklist (see ROADMAP.md)
 ```
 
 See `AGENTS.md` for repo invariants and `CHANGELOG.md` for history.

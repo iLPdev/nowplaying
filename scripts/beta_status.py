@@ -3,7 +3,7 @@
 NowPlaying :: Beta-Readiness Checker
 Author: iLPdev (Stack) | https://github.com/iLPdev/nowplaying
 
-Evaluates the machine-checkable subset of the 0.9.0-beta exit criteria
+Evaluates the machine-checkable subset of the beta exit criteria
 (see ROADMAP.md) and prints a PASS/FAIL/MANUAL checklist.
 
 GitHub reads use the unauthenticated public API (the repo is public);
@@ -153,17 +153,17 @@ def main():
     if cron_mode:
         if passed == len(machine) and unknown == 0:
             print(
-                "nowplaying is BETA-READY: all machine-checkable 0.9.0-beta criteria are green "
+                "nowplaying is BETA-READY: all machine-checkable beta criteria are green "
                 f"({'; '.join(detail for _, (_, detail) in machine)}).\n"
                 "Manual items to confirm before tagging (ROADMAP.md): config schema frozen, "
                 "both sources live-verified, onboarding solid.\n"
                 "Promotion: one commit bumping mfile + NP.version + README badge + CHANGELOG, "
-                "then tag v0.9.0-beta (CI builds and marks it prerelease)."
+                "then tag the next beta version per semver (CI builds and marks it prerelease)."
             )
         # silent otherwise: the weekly watch only speaks when it is time
         return 0
 
-    print("nowplaying — 0.9.0-beta readiness (criteria: ROADMAP.md)\n")
+    print("nowplaying — beta readiness (criteria: ROADMAP.md)\n")
     for name, (ok, detail) in machine:
         mark = "[x]" if ok is True else ("[?]" if ok is None else "[ ]")
         print(f"  {mark} {name:<36} {detail}")

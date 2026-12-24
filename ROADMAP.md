@@ -11,12 +11,12 @@ user-facing change).
 | `0.1.0-alpha` | Initial foundation / prototype |
 | `0.x.0-alpha` | Active feature development (MINOR bump) |
 | `0.x.y-alpha` | Bug fixes, backwards-compatible maintenance (PATCH bump) |
-| `0.9.0-beta` | **Feature-complete milestone: testing and polish** |
+| `0.x.y-beta` | **Feature-complete milestone: testing and polish** — version number per semver at promotion, never pre-pinned |
 | `1.0.0` | First stable public production release |
 
 Current stage: **alpha — active feature development** (`0.3.1-alpha`).
 
-## Beta exit criteria (`0.9.0-beta`)
+## Beta exit criteria
 
 "Feature-complete" for nowplaying means ALL of the following:
 
@@ -39,9 +39,11 @@ Current stage: **alpha — active feature development** (`0.3.1-alpha`).
 
 Promotion mechanics (already in place): one commit bumping `mfile`,
 `NP.version` in `src/scripts/00_init.lua`, the README badge, and
-`CHANGELOG.md` (Zero-Lag rule), then tag `v0.9.0-beta` — CI builds the
-`.mpackage`, marks the release prerelease, and generates notes from the
-CHANGELOG. GA is the first suffix-less tag after polish.
+`CHANGELOG.md` (Zero-Lag rule), then tag the beta version — per semver at
+promotion time (the next appropriate number from the current `0.x`), never
+pre-pinned. CI builds the `.mpackage`, marks the release prerelease, and
+generates notes from the CHANGELOG. GA is the first suffix-less tag after
+polish.
 
 The machine-checkable subset (criteria 4–6) is evaluated by
 `scripts/beta_status.py` (public GitHub API; `--cron` mode speaks only when
@@ -53,7 +55,7 @@ judgment calls.
 
 - **Local video/media detection** (OS media API helper, filename parsing) —
   deferred until after alpha at the earliest; earliest revisit is the
-  `0.9.0-beta` milestone. It would need a new detection sibling behind
+  beta milestone. It would need a new detection sibling behind
   `NP.activeSource()`; deliberately out of scope while the scrobble-service
   path is still settling.
 - **Additional scrobble/last.fm-adjacent sources** — placeholder for a third
