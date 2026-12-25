@@ -54,6 +54,12 @@ class TestCodeRabbitTrigger(unittest.TestCase):
         self.assertIn("@coderabbitai", self.text)
         self.assertIn("full review", self.text)
 
+    def test_grant_permissions_for_gh_comment(self):
+        # gh pr comment -> GraphQL addComment requires pull-requests: write;
+        # issues: write alone fails with "Resource not accessible by
+        # integration" (verified live on run 51725899317).
+        self.assertIn("pull-requests: write", self.text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -28,7 +28,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
-  issues: write
+  # gh pr comment uses the GraphQL addComment mutation, which requires
+  # pull-requests: write — issues: write alone is rejected with
+  # "Resource not accessible by integration" (verified on run 51725899317).
+  pull-requests: write
 
 jobs:
   request-review:
