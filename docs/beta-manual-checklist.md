@@ -14,10 +14,12 @@ the Package Manager (Alt+O).
 > (`adc412e`) the fake-user path re-tested clean — the bodyless-404 defect
 > it exposed was fixed pre-tag with a regression test (PR #25). The
 > owner-gated double `!np` then verified clean on the same artifact
-> (second call suppressed, no cross-fire). Remaining criterion 2 items:
-> the Last.fm key paths (masking, garbage key, error 33) and `channel say`
-> on a MUD connection. The `v0.3.2-alpha` tag cuts when those pass; the
-> official CI asset follows the tag.
+> (second call suppressed, no cross-fire). The Last.fm key paths verified
+> clean next: source switch, key save, masked display, and the bodyless
+> HTTP 403 garbage-key error (friendly message + hints, no stack, no event
+> name). Only `channel say` on a MUD connection remains. The
+> `v0.3.2-alpha` tag cuts when that passes; the official CI asset follows
+> the tag.
 
 ## 1. Config schema frozen
 
@@ -54,13 +56,18 @@ Judgment criterion — no machine gate.
 > happy path is not live-verifiable — it stays covered by the unit tests.
 > The live checks below need no subscription.
 
-- [ ] `!npconfig set source lastfm` + `!npconfig set key ***` accepted.
-- [ ] `!npconfig show` masks the key to the last 4 chars.
-- [ ] Garbage key → HTTP 401/403 bodyless path: "the API key is invalid, or
-      read access needs a Pro subscription" + the free ListenBrainz switch
-      hint; never a raw stack trace or the Mudlet event name.
-- [ ] Old free (non-Pro) key → error 33 path: "Last.fm now requires a Pro
-      subscription for API read" + README pointer, credentials flagged fine.
+- [x] `!npconfig set source lastfm` + `!npconfig set key ***` accepted —
+      live-verified on `0.3.2-alpha`.
+- [x] `!npconfig show` masks the key — `NP.maskSecret` keeps the last 4
+      chars for longer keys and fully masks keys ≤4 chars (the 3-char test
+      key displayed as `****`, never leaked); live-verified.
+- [x] Garbage key → HTTP 401/403 bodyless path — live-verified on
+      `0.3.2-alpha`: HTTP 403 surfaced as "the API key is invalid, or read
+      access needs a Pro subscription" + the `'!npconfig show'` credential
+      hint + the free ListenBrainz switch hint; no stack trace, no Mudlet
+      event name.
+- [ ] ~~Old free (non-Pro) key → error 33 path~~ — N/A live (non-Pro keys
+      cannot be created since 2026-12-01); unit-tested.
 - [ ] ~~`!np` announces via Last.fm~~ — N/A live (paywalled); unit-tested.
 
 ### Announce channels
@@ -97,7 +104,7 @@ Zero tribal knowledge: a first-time user follows only printed hints.
 | Criterion | Pass | Mudlet version | Date | Notes |
 |---|---|---|---|---|
 | 1. Config schema frozen | ✓ | 5.1.2 | 2026-12-24 | Verified during the walk (0.3.1 → 0.3.2-alpha) |
-| 2. Both sources live-verified | | | | Partial — ListenBrainz path + owner gate done; Last.fm key paths, `channel say` pending |
+| 2. Both sources live-verified | | | | Partial — ListenBrainz path, owner gate, Last.fm key paths done; `channel say` pending |
 | 3. Onboarding solid | ✓ | 5.1.2 | 2026-12-24 | Verified on rebuilt `0.3.2-alpha` (`adc412e`); bodyless-404 defect fixed pre-tag (PR #25) |
 
 All three pass → the beta release is cut (version per semver at promotion,
