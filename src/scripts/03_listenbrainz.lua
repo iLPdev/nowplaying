@@ -41,6 +41,7 @@ function NP.listenbrainz.dispatch(url)
     NP.http.inflight = true
     NP.http.startedAt = os.time()
     NP.http.owner = "listenbrainz"
+    NP.http.url = url
     NP.http.label = NP.listenbrainz.label
 
     local headers = { ["User-Agent"] = NP.listenbrainz.userAgent() }
@@ -235,15 +236,51 @@ local function pickBody(args)
     return best or args[#args]
 end
 
+--- Match an event against THIS module's recorded request URL. Mudlet's
+--- sysGetHttpDone/sysGetHttpError argument positions vary by version, so
+--- scan the string args: an arg equal to (or containing) the recorded URL
+--- proves the event belongs to this request. Events carrying no URL-like
+--- arg at all are accepted -- some builds raise the body without it, and
+--- the owner gate already filters cross-source traffic. A URL-bearing
+--- event that is not ours (another package's response landing mid-flight)
+--- is rejected so it can neither consume nor cancel this fetch.
+local function matchesRequestUrl(args)
+    local url = NP.http.url
+    if not url or url == "" then
+        return true
+    end
+    local sawUrl = false
+    for _, s in ipairs(args) do
+        if s:find("https://", 1, true) or s:find("http://", 1, true) then
+            sawUrl = true
+            if s == url or s:find(url, 1, true) then
+                return true
+            end
+        end
+    end
+    if not sawUrl then
+        return true
+    end
+    return false
+end
+
 function NP.listenbrainz.onHttpDone(...)
     if not NP.http.inflight or NP.http.owner ~= "listenbrainz" then
         return
     end
-    NP.listenbrainz.resolve(pickBody(stringsOnly(...)))
+    local args = stringsOnly(...)
+    if not matchesRequestUrl(args) then
+        return
+    end
+    NP.listenbrainz.resolve(pickBody(args))
 end
 
 function NP.listenbrainz.onHttpError(...)
     if not NP.http.inflight or NP.http.owner ~= "listenbrainz" then
+        return
+    end
+    local args = stringsOnly(...)
+    if not matchesRequestUrl(args) then
         return
     end
     -- Live-verified on Mudlet 5.1.2 (same contract as 01_lastfm.lua): the
@@ -252,7 +289,7 @@ function NP.listenbrainz.onHttpError(...)
     -- status code is the only signal — surface it, never the event name
     -- (it did, live: "ListenBrainz request failed: sysGetHttpError").
     local msg, status
-    for _, s in ipairs(stringsOnly(...)) do
+    for _, s in ipairs(args) do
         if s ~= "sysGetHttpError" and s ~= "sysDownloadError"
             and not s:match("^https?://") then
             status = tonumber(s:match("status code (%d+)"))

@@ -177,6 +177,11 @@ function NP.configCli(input)
         end
         NP.settings[field] = v
         NP.saveSettings()
+        if field == "user" or field == "source" then
+            -- Identity changed: drop the cached track and any in-flight
+            -- fetch so the previous account's song can't be announced.
+            NP.invalidateIdentityCache()
+        end
         if field == "apiKey" then
             NP.echo("API key saved (" .. NP.maskSecret(v) .. ").")
         else
@@ -193,6 +198,9 @@ function NP.configCli(input)
         end
         NP.settings[field] = NP.DEFAULTS[field]
         NP.saveSettings()
+        if field == "user" or field == "source" then
+            NP.invalidateIdentityCache()
+        end
         NP.echo(field .. " cleared.")
         return
     end
@@ -202,6 +210,7 @@ function NP.configCli(input)
             NP.settings[k] = v
         end
         NP.saveSettings()
+        NP.invalidateIdentityCache()
         NP.echo("Settings reset to defaults.")
         return
     end

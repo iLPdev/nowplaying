@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3-alpha] - 2026-12-25
+
 ### Added
 - **CodeRabbit review auto-trigger (`.github/workflows/coderabbit-trigger.yml`):**
   CodeRabbit platform-blocks automatic reviews on public repositories with
@@ -29,6 +31,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so `pull_request` still receives a write-capable `GITHUB_TOKEN` and the
   merge gate is unchanged; non-bot PRs now skip cleanly. A repo-wide test
   (`tests/test_workflow_triggers.py`) blocks the trigger from coming back.
+- **HTTP response matching (Greptile P1, Mudlet repo PR #1025):** the source
+  modules gate on `NP.http.owner` but never matched the event against the
+  requested URL, so another package's HTTP response landing mid-flight was
+  consumed and cancelled the announcement — and NowPlaying's own response
+  then arrived to a cleared gate and was ignored. Both modules now record
+  the request URL (`NP.http.url`) and reject URL-bearing events that don't
+  match it; events carrying no URL argument are still accepted (argument
+  positions vary by Mudlet version). The `downloadFile` fallback already
+  matched on destination. Regression tests:
+  `tests/test_http_request_matching.py`.
+- **Stale track after account change (Greptile P2, PR #1025):**
+  `!npconfig set/unset user|source` and `!npconfig reset` mutated settings
+  but never cleared `NP.current`, so within the 120-second fresh-cache
+  window `!np` announced the previous account's track. The new
+  `NP.invalidateIdentityCache()` drops the cached track, any pending
+  announcement, and the in-flight fetch (so the old response cannot
+  repopulate the cache) on every identity change.
 
 ## [0.3.2-alpha] - 2026-12-24
 

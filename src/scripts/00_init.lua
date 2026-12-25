@@ -8,7 +8,7 @@
 -- to other players.
 
 NP = NP or {}
-NP.version   = "0.3.2-alpha"
+NP.version   = "0.3.3-alpha"
 
 -- =============================================================================
 -- Mudlet 5.x Compatibility: One-Argument send() Regression
@@ -46,6 +46,24 @@ NP.listenbrainz = NP.listenbrainz or {}
 NP.http = NP.http or { inflight = false }
 NP.current = nil          -- last resolved track: {artist, title, album, nowplaying, fetchedAt}
 NP.pendingAnnounce = false -- set when an alias fetch should announce on arrival
+
+--- Drop cached state and any in-flight fetch when the listening identity
+--- (user/source) changes: a stale track must never be announced for the
+--- previous account (the fresh-cache window in NP.announce would otherwise
+--- serve it), and a pending response must not repopulate the cache.
+function NP.invalidateIdentityCache()
+    NP.current = nil
+    NP.pendingAnnounce = false
+    if NP.http.inflight then
+        NP.http.inflight = false
+        NP.http.owner = nil
+        NP.http.url = nil
+        if NP.http.timerId then
+            killTimer(NP.http.timerId)
+            NP.http.timerId = nil
+        end
+    end
+end
 
 -- =============================================================================
 -- Settings (profile-local; never in the repo)
