@@ -62,8 +62,11 @@ class TestCodeRabbitTrigger(unittest.TestCase):
         # command as its body.
         self.assertIn("gh pr comment", self.code_text)
         self.assertIn('"@coderabbitai $CMD"', self.code_text)
-        self.assertIn('cmd="full review"', self.code_text)
-        self.assertIn('cmd="review"', self.code_text)
+        # Bind each command to its event branch: bare presence assertions
+        # would still pass if the mapping were reversed (CodeRabbit review,
+        # 2026-12-25 nitpick on PR #28).
+        self.assertRegex(self.code_text, r'synchronize\)\s*cmd="review"')
+        self.assertRegex(self.code_text, r'\*\)\s*cmd="full review"')
 
     def test_uses_user_identity_secret_not_workflow_token(self):
         # CodeRabbit ignores commands posted by github-actions[bot]
