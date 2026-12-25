@@ -57,7 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **`channel say` now announces through the MUD's say command:** the
   dispatcher sent the bare track line, which MUDs parse as a command —
-  live-verified 2026-12-25 on NukeFire ("Unknown command. Type commands for
+  live-verified 2026-12-25 on Procedural Realms ("Unknown command. Type commands for
   a list of valid commands."), so the announcement never reached the room.
   All non-display channels now uniformly send `<channel> <line>`
   (`tests/test_dispatch_say.py`).

@@ -1,6 +1,6 @@
 """Regression guard for the announce-channel dispatcher.
 
-Live walk 2026-12-25 (NukeFire, Mudlet 5.1.2): `!npconfig set channel say`
+Live walk 2026-12-25 (Procedural Realms, Mudlet 5.1.2): `!npconfig set channel say`
 then `!np` sent the BARE track line to the MUD, which parsed it as a command
 — "Unknown command. Type commands for a list of valid commands." — so the
 announcement never reached the room as speech. NP.dispatch must always send
@@ -41,7 +41,7 @@ class TestSayChannelDispatch(unittest.TestCase):
     def test_no_bare_line_send(self):
         src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
         body = _lua_function(src, "NP.dispatch")
-        # A bare send(line) is what made NukeFire answer "Unknown command".
+        # A bare send(line) is what made Procedural Realms answer "Unknown command".
         self.assertNotRegex(body, r"send\(\s*line\s*\)",
                             "dispatch must never send the bare line (MUDs "
                             "parse bare input as commands)")

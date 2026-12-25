@@ -46,7 +46,7 @@ function NP.dispatch(line)
         return
     end
     -- Always "<channel> <line>": MUDs parse bare input as a command
-    -- (live-verified 2026-12-25 on NukeFire — the bare track line came back
+    -- (live-verified 2026-12-25 on Procedural Realms — the bare track line came back
     -- as "Unknown command"), so even "say" must go through the say command.
     send(ch .. " " .. line)
 end
