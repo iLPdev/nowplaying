@@ -94,8 +94,13 @@ file governs this repo only.
 - **Credentials are profile-local:** `getMudletHomeDir()/nowplaying/settings.json`.
   Never in the repo, never in defaults, never echoed unmasked (mask to last
   4 chars).
-- **Mudlet 5.x `send()` shim:** keep the boot-time wrapper in `00_init.lua`
-  (guarded by `NP._sendCompat`); all sends go through the one-arg form.
+- **Mudlet 5.x `send()` — explicit second argument, never a global
+  wrapper:** `send(command, showOnScreen)` throws when the second argument
+  is omitted, so every `send()` call in `src/` passes `false` explicitly
+  (`send(cmd, false)`; tests enforce repo-wide). Never replace the
+  profile-wide `send` from a package — that changes unrelated scripts'
+  calls and survives package removal (Greptile F2, PR #1026; the old
+  `NP._sendCompat` boot shim was removed in 0.3.4-alpha).
 
 ## Versioning & Docs (Zero-Lag Rule)
 - SemVer synchronous pre-release: `0.x.y-alpha`. Every version change updates

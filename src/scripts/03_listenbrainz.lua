@@ -336,9 +336,25 @@ function NP.listenbrainz.onDownloadDone(...)
     NP.listenbrainz.resolve(body)
 end
 
-function NP.listenbrainz.onDownloadError()
+--- Destination-gated (Greptile F1, PR #1026): sysDownloadError is a shared
+--- event — on builds using downloadFile, ANOTHER package's failed download
+--- can land mid-flight. Scan the event's string args for our recorded
+--- destination before resolving; a foreign failure must not cancel the
+--- pending announcement. Builds that raise the event without a destination
+--- arg are left to the watchdog (same exposure as onDownloadDone).
+function NP.listenbrainz.onDownloadError(...)
     if not NP.http.inflight or NP.http.owner ~= "listenbrainz"
         or NP.http.mode ~= "downloadFile" then
+        return
+    end
+    local matched = false
+    for _, s in ipairs(stringsOnly(...)) do
+        if s == NP.http.dest then
+            matched = true
+            break
+        end
+    end
+    if not matched then
         return
     end
     NP.err("ListenBrainz download failed.")

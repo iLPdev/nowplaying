@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.4-alpha] - 2026-12-25
+
+Fixes for the three non-blocking findings from Greptile's review of
+Mudlet/mudlet-package-repository PR #1026 ("safe to merge" — merged
+2026-12-25; these land in the next package release).
+
+### Fixed
+- **Foreign download failures no longer cancel announcements (Greptile F1):**
+  both `onDownloadError` handlers (`01_lastfm.lua`, `03_listenbrainz.lua`)
+  now accept the event arguments and gate on the recorded download
+  destination (`NP.http.dest`) before resolving — `sysDownloadError` is a
+  shared event, so on builds using the `downloadFile` fallback another
+  package's failed download landing mid-flight used to cancel a pending
+  NowPlaying announcement. Mirrors the destination gate `onDownloadDone`
+  already had; builds that raise the event without a destination arg are
+  left to the watchdog (same exposure as `onDownloadDone`).
+- **Removed the profile-wide `send()` shim (Greptile F2):** `00_init.lua`
+  no longer replaces the global `send` on Mudlet 5.x — the wrapper changed
+  unrelated scripts' calls and stayed installed after NowPlaying was
+  removed. `NP.dispatch` now passes `showOnScreen` explicitly
+  (`send(ch .. " " .. line, false)`), and the repo-wide rule is that every
+  `send()` call in `src/` passes the second argument (enforced by
+  `tests/test_greptile_1026_fixes.py`). `AGENTS.md` updated accordingly.
+
+### Changed
+- **Icon layout matches Mudlet's package convention (Greptile F3):** the
+  archive now ships the icon at `.mudlet/Icon/nowplaying.png` with the
+  bare filename in `config.lua` (`icon = [[nowplaying.png]]`) — the
+  layout Mudlet's own default packages use and the only path the
+  mudlet-package-repository reindexer reads, so the published package
+  listing now shows an icon. Replaces the old
+  `nowplaying/resources/icon.png` path, which neither consumer resolved.
+
 ## [0.3.3-alpha] - 2026-12-25
 
 ### Added

@@ -8,37 +8,7 @@
 -- to other players.
 
 NP = NP or {}
-NP.version   = "0.3.3-alpha"
-
--- =============================================================================
--- Mudlet 5.x Compatibility: One-Argument send() Regression
--- =============================================================================
--- Mudlet 5.x's send(command, showOnScreen) binding throws
--- "bad argument #2 type (showOnScreen as boolean is optional, got nil!)"
--- when the optional second argument is omitted. The shim wraps the global
--- send once at boot: a missing second argument defaults to false (send
--- without local echo, matching pre-5.x behavior). No-op on Mudlet < 5.
--- Guarded by NP._sendCompat so hot-reloads never stack wrappers.
-
-do
-    local mv = getMudletVersion and getMudletVersion() or nil
-    local major
-    if type(mv) == "table" then
-        major = tonumber(mv.major)
-    elseif type(mv) == "string" then
-        major = tonumber(mv:match("^(%d+)"))
-    end
-    if major and major >= 5 and type(send) == "function" and not NP._sendCompat then
-        local origSend = send
-        NP._sendCompat = true
-        send = function(cmd, showOnScreen)
-            if showOnScreen == nil then
-                showOnScreen = false
-            end
-            return origSend(cmd, showOnScreen)
-        end
-    end
-end
+NP.version   = "0.3.4-alpha"
 
 -- Sub-namespaces
 NP.lastfm = NP.lastfm or {}
