@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **CodeRabbit review auto-trigger (`.github/workflows/coderabbit-trigger.yml`):**
+  CodeRabbit platform-blocks automatic reviews on public repositories with
+  fewer than 10 stars (since ~2026-11-30; nowplaying has 0), so the workflow
+  posts `@coderabbitai full review` on every non-bot, non-draft PR open
+  (incremental `@coderabbitai review` on each push). Manual commands are
+  unaffected by the star rule, so human PRs now always get an AI review
+  without manual action; Dependabot PRs are excluded (CodeRabbit skips bot
+  authors by design).
+
 ### Fixed
 - **Dependabot auto-merge trigger:** switched from `pull_request_target` to
   `pull_request`. GitHub blocks `pull_request_target` by default in public

@@ -1,0 +1,66 @@
+name: coderabbit-trigger
+
+# CodeRabbit auto-review is platform-blocked on this repo: since ~2026-11-30
+# CodeRabbit skips automatic reviews on public repositories with fewer than
+# 10 stars ("This repository does not receive automatic reviews because it
+# has fewer than 10 stars") — nowplaying has 0 stars, and
+# `.coderabbit.yaml`'s `reviews.auto_review.enabled: true` cannot override
+# that platform rule.
+#
+# Manual commands are NOT blocked: `@coderabbitai review` /
+# `@coderabbitai full review` work whatever the star count or auto-review
+# setting (docs: "Works whether or not automatic reviews are enabled for
+# the repository"). This workflow posts the command on every non-bot,
+# non-draft PR so human PRs always get an AI review without manual action:
+#   - opened / reopened / ready_for_review -> `full review` (baseline)
+#   - synchronize                          -> `review` (incremental, new
+#     commits only)
+#
+# Bot PRs (`*[bot]`, e.g. dependabot) are excluded: CodeRabbit skips bot
+# authors by design, seats are paywalled, and the auto-merge gate ignores
+# CodeRabbit's `skipped` check — see dependabot-auto-merge.yml.
+#
+# Injection note: only the numeric PR number flows into the shell, validated
+# below; no untrusted event input is interpolated.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  issues: write
+
+jobs:
+  request-review:
+    if: >-
+      !endsWith(github.event.pull_request.user.login, '[bot]') &&
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resolve PR number and review command
+        id: req
+        env:
+          EVENT_PR: ${{ github.event.pull_request.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: |
+          n="$EVENT_PR"
+          case "$n" in
+            ''|*[!0-9]*) echo "::error::invalid PR number: '$n'"; exit 1 ;;
+          esac
+          case "$EVENT_ACTION" in
+            synchronize) cmd="review" ;;    # incremental: commits since last review
+            *) cmd="full review" ;;         # first pass: every file from scratch
+          esac
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+          echo "cmd=$cmd" >> "$GITHUB_OUTPUT"
+
+      - name: Post CodeRabbit review command
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ steps.req.outputs.number }}
+          CMD: ${{ steps.req.outputs.cmd }}
+        run: |
+          # The command must be plain text at the start of a line, alone.
+          gh pr comment "$PR" --repo "$REPO" --body "@coderabbitai $CMD"
