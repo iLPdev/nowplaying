@@ -14,7 +14,7 @@ user-facing change).
 | `0.x.y-beta` | **Feature-complete milestone: testing and polish** — version number per semver at promotion, never pre-pinned |
 | `1.0.0` | First stable public production release |
 
-Current stage: **alpha — active feature development** (`0.3.2-alpha`).
+Current stage: **alpha — active feature development** (`0.3.3-alpha`).
 
 ## Beta exit criteria
 

@@ -33,6 +33,7 @@ function NP.lastfm.fetch()
     end
     NP.http.inflight = true
     NP.http.owner = "lastfm"
+    NP.http.url = NP.lastfm.url()
     NP.http.startedAt = os.time()
 
     if type(getHTTP) == "function" then
@@ -218,15 +219,51 @@ local function pickBody(args)
     return best or args[#args]
 end
 
+--- Match an event against THIS module's recorded request URL. Mudlet's
+--- sysGetHttpDone/sysGetHttpError argument positions vary by version, so
+--- scan the string args: an arg equal to (or containing) the recorded URL
+--- proves the event belongs to this request. Events carrying no URL-like
+--- arg at all are accepted -- some builds raise the body without it, and
+--- the owner gate already filters cross-source traffic. A URL-bearing
+--- event that is not ours (another package's response landing mid-flight)
+--- is rejected so it can neither consume nor cancel this fetch.
+local function matchesRequestUrl(args)
+    local url = NP.http.url
+    if not url or url == "" then
+        return true
+    end
+    local sawUrl = false
+    for _, s in ipairs(args) do
+        if s:find("https://", 1, true) or s:find("http://", 1, true) then
+            sawUrl = true
+            if s == url or s:find(url, 1, true) then
+                return true
+            end
+        end
+    end
+    if not sawUrl then
+        return true
+    end
+    return false
+end
+
 function NP.lastfm.onHttpDone(...)
     if not NP.http.inflight or NP.http.owner ~= "lastfm" then
         return
     end
-    NP.lastfm.resolve(pickBody(stringsOnly(...)))
+    local args = stringsOnly(...)
+    if not matchesRequestUrl(args) then
+        return
+    end
+    NP.lastfm.resolve(pickBody(args))
 end
 
 function NP.lastfm.onHttpError(...)
     if not NP.http.inflight or NP.http.owner ~= "lastfm" then
+        return
+    end
+    local args = stringsOnly(...)
+    if not matchesRequestUrl(args) then
         return
     end
     -- Live-verified on Mudlet 5.1.2: the event name itself arrives as an
@@ -236,7 +273,7 @@ function NP.lastfm.onHttpError(...)
     -- delivered on 5.x (getHTTP AND downloadFile both drop them), so
     -- surface the status code instead of the unreachable JSON error body.
     local msg, status
-    for _, s in ipairs(stringsOnly(...)) do
+    for _, s in ipairs(args) do
         if s ~= "sysGetHttpError" and s ~= "sysDownloadError"
             and not s:match("^https?://") then
             status = tonumber(s:match("status code (%d+)"))

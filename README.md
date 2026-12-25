@@ -1,7 +1,7 @@
 # 🎵 NowPlaying
 ### Alias-triggered now-playing announcements for MUDs
 
-[![Version](https://img.shields.io/badge/version-0.3.2--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
+[![Version](https://img.shields.io/badge/version-0.3.3--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
 [![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
