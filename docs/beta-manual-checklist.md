@@ -12,11 +12,12 @@ the Package Manager (Alt+O).
 > sign-off table). Criterion 2 is partial: the ListenBrainz path was
 > live-verified on `0.3.1-alpha`; on the rebuilt `0.3.2-alpha` artifact
 > (`adc412e`) the fake-user path re-tested clean — the bodyless-404 defect
-> it exposed was fixed pre-tag with a regression test (PR #25). Remaining
-> criterion 2 items: owner-gated double `!np`, the Last.fm key paths
-> (masking, garbage key, error 33), and `channel say` on a MUD connection.
-> The `v0.3.2-alpha` tag cuts when those pass; the official CI asset
-> follows the tag.
+> it exposed was fixed pre-tag with a regression test (PR #25). The
+> owner-gated double `!np` then verified clean on the same artifact
+> (second call suppressed, no cross-fire). Remaining criterion 2 items:
+> the Last.fm key paths (masking, garbage key, error 33) and `channel say`
+> on a MUD connection. The `v0.3.2-alpha` tag cuts when those pass; the
+> official CI asset follows the tag.
 
 ## 1. Config schema frozen
 
@@ -41,8 +42,9 @@ Judgment criterion — no machine gate.
 - [x] `!npconfig set user <real-username>` accepted.
 - [x] `!np` announces the current/recent track (or the human-readable
       "not listening" path if the account is idle — not an error).
-- [ ] Rapid double `!np` does not cross-fire responses (owner-gated
-      `NP.http.owner`).
+- [x] Rapid double `!np` does not cross-fire responses (owner-gated
+      `NP.http.owner`) — verified: second call suppressed with
+      "Already fetching from ListenBrainz...", single response.
 
 ### Last.fm (Pro)
 
@@ -95,7 +97,7 @@ Zero tribal knowledge: a first-time user follows only printed hints.
 | Criterion | Pass | Mudlet version | Date | Notes |
 |---|---|---|---|---|
 | 1. Config schema frozen | ✓ | 5.1.2 | 2026-12-24 | Verified during the walk (0.3.1 → 0.3.2-alpha) |
-| 2. Both sources live-verified | | | | Partial — ListenBrainz path done; owner gate, Last.fm key paths, `channel say` pending |
+| 2. Both sources live-verified | | | | Partial — ListenBrainz path + owner gate done; Last.fm key paths, `channel say` pending |
 | 3. Onboarding solid | ✓ | 5.1.2 | 2026-12-24 | Verified on rebuilt `0.3.2-alpha` (`adc412e`); bodyless-404 defect fixed pre-tag (PR #25) |
 
 All three pass → the beta release is cut (version per semver at promotion,
