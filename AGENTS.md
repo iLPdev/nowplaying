@@ -52,6 +52,23 @@ file governs this repo only.
   ("Bot user detected") and seat assignment is paywalled, so a review
   requirement would deadlock every Dependabot PR. Its `skipped` check is
   ignored by the gate (neither failed nor pending).
+- CodeRabbit *auto*-review is platform-blocked on this repo: since ~2026-11-30
+  CodeRabbit skips automatic reviews on public repositories with fewer than
+  10 stars (nowplaying: 0 stars); `.coderabbit.yaml`'s `auto_review.enabled`
+  cannot override that. Manual commands are NOT blocked, so
+  `.github/workflows/coderabbit-trigger.yml` posts `@coderabbitai full review`
+  on every non-bot, non-draft PR open (incremental `@coderabbitai review` on
+  each push). The comment is posted with the `CODERABBIT_TRIGGER_TOKEN` repo
+  secret (maintainer PAT), because CodeRabbit ignores commands from
+  github-actions[bot] (live-verified on PR #28); the job runs with
+  `permissions: {}`. Bot PRs are excluded (CodeRabbit skips bot authors;
+  seats are paywalled).
+- Review-visibility fallback: fork PRs get no secrets, so the trigger warns
+  and skips there — if a PR shows no CodeRabbit review ~10 minutes after
+  opening, comment `@coderabbitai review` (or tick "Trigger review" in
+  CodeRabbit's status comment). CodeRabbit's review comments notify the PR
+  author via GitHub; that notification is the standing "review landed"
+  signal.
 - `workflow_dispatch` (with a PR number) backfills or re-runs the gate for a
   given PR.
 
