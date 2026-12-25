@@ -128,9 +128,12 @@ class TestBuild(unittest.TestCase):
             names = zf.namelist()
             self.assertIn("config.lua", names)
             self.assertIn("nowplaying.xml", names)
-            self.assertTrue(
-                any(n.startswith("nowplaying/resources/") for n in names),
-                "package resources (icon) missing from archive")
+            # Icon ships at .mudlet/Icon/<name>.png — the layout Mudlet's
+            # own packages and the repository reindexer read (Greptile F3,
+            # PR #1026). Never loose in the profile root.
+            self.assertIn(".mudlet/Icon/nowplaying.png", names,
+                          "package icon missing from archive "
+                          "(.mudlet/Icon/nowplaying.png)")
 
             xml = zf.read("nowplaying.xml").decode("utf-8")
             for script in ("00_init", "01_lastfm", "02_announce",

@@ -32,7 +32,7 @@ fi
 
 unzip -l "$MPACKAGE" | grep -q "config.lua" || (echo "ERROR: Missing config.lua in package" && exit 1)
 unzip -l "$MPACKAGE" | grep -q "nowplaying.xml" || (echo "ERROR: Missing nowplaying.xml in package" && exit 1)
-unzip -l "$MPACKAGE" | grep -q "nowplaying/resources/" || (echo "ERROR: Missing package resources in archive" && exit 1)
+unzip -l "$MPACKAGE" | grep -q ".mudlet/Icon/nowplaying.png" || (echo "ERROR: Missing package icon (.mudlet/Icon/nowplaying.png) in archive" && exit 1)
 
 if command -v luacheck >/dev/null 2>&1; then
     echo "==> [NP GATE] Step 4: Lua style gate (luacheck)..."

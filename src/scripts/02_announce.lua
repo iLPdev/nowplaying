@@ -48,7 +48,11 @@ function NP.dispatch(line)
     -- Always "<channel> <line>": MUDs parse bare input as a command
     -- (live-verified 2026-12-25 on Procedural Realms — the bare track line came back
     -- as "Unknown command"), so even "say" must go through the say command.
-    send(ch .. " " .. line)
+    -- showOnScreen=false is explicit: Mudlet 5.x throws when send()'s second
+    -- argument is omitted, and the package never wraps the global send
+    -- (Greptile F2, PR #1026 — a profile-wide shim would change unrelated
+    -- scripts and survive package removal).
+    send(ch .. " " .. line, false)
 end
 
 --- Announce whatever NP.current holds (called after a fetch, or from cache).

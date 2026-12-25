@@ -33,10 +33,13 @@ class TestSayChannelDispatch(unittest.TestCase):
     def test_non_display_channels_send_channel_prefixed_line(self):
         src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))
         body = _lua_function(src, "NP.dispatch")
-        self.assertIn('send(ch .. " " .. line)', body,
-                      "dispatch must send '<channel> <line>' so say reaches "
-                      "the room as speech (bare lines are parsed as MUD "
-                      "commands)")
+        # Two-arg form: Mudlet 5.x throws when send()'s optional second
+        # argument is omitted, and the boot-time shim was removed (Greptile
+        # F2, PR #1026) — showOnScreen=false is passed explicitly.
+        self.assertIn('send(ch .. " " .. line, false)', body,
+                      "dispatch must send '<channel> <line>' (two-arg form) "
+                      "so say reaches the room as speech (bare lines are "
+                      "parsed as MUD commands)")
 
     def test_no_bare_line_send(self):
         src = _read(os.path.join(SRC, "scripts", "02_announce.lua"))

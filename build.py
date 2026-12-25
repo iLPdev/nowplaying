@@ -117,14 +117,17 @@ def main():
         zf.writestr("config.lua", config_lua)
         zf.writestr(f"{pkg_name}.xml", xml_bytes)
 
-        # Include bundled resources strictly inside package directory (never loose in profile root)
+        # Bundle resources under .mudlet/Icon/ — the layout Mudlet's own
+        # packages and the mudlet-package-repository reindexer read icons
+        # from (config.lua carries the bare filename; the reindexer opens
+        # ".mudlet/Icon/<icon>" inside the archive). Never loose in the
+        # profile root.
         res_dir = os.path.join(SRC_DIR, "resources")
         if os.path.exists(res_dir):
             for fname in os.listdir(res_dir):
                 fpath = os.path.join(res_dir, fname)
                 if os.path.isfile(fpath):
-                    zf.write(fpath, arcname=f"{pkg_name}/{fname}")
-                    zf.write(fpath, arcname=f"{pkg_name}/resources/{fname}")
+                    zf.write(fpath, arcname=f".mudlet/Icon/{fname}")
 
     print(f"Successfully built: {mpkg_path} ({os.path.getsize(mpkg_path):,} bytes)")
 
