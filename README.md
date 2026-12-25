@@ -9,11 +9,11 @@
 
 ## Background
 
-I've no idea if this even remotely useful or desirable to anyone else, but I made this
-package primarily as nostalgic homage to a script I recall using on IRC to pull currently playing
+I've no idea if this is even remotely useful or desirable to anyone else, but I made this
+package primarily as a nostalgic homage to a script I recall using on IRC to pull currently playing
 tracks from WinAmp back in the late 1990s.
 
-# Basic Functionality
+## Basic Functionality
 
 Type `!np` in Mudlet and your currently-scrobbling track gets announced on
 the channel you choose. Detection is powered by **ListenBrainz** (free, no
