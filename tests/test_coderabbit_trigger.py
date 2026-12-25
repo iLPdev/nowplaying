@@ -11,7 +11,12 @@ guard pins the contract:
 - Covers opened + synchronize (full-review baseline, incremental re-reviews)
   plus reopened + ready_for_review.
 - Excludes bot authors and draft PRs.
-- Posts `@coderabbitai` commands as plain-text PR comments.
+- Posts the command with the CODERABBIT_TRIGGER_TOKEN repo secret:
+  CodeRabbit ignores commands from github-actions[bot] (live-verified on
+  PR #28), so the comment must come from a user identity.
+- permissions: {} — no GITHUB_TOKEN scopes are needed.
+- Fork-safe: empty secret (fork runs get no secrets) warns and exits 0
+  instead of failing.
 """
 
 import os
@@ -31,6 +36,7 @@ class TestCodeRabbitTrigger(unittest.TestCase):
             for line in cls.text.splitlines()
             if line.strip() and not line.strip().startswith("#")
         ]
+        cls.code_text = "\n".join(cls.code_lines)
 
     def test_workflow_exists_and_uses_pull_request_only(self):
         self.assertTrue(os.path.isfile(WORKFLOW), "coderabbit-trigger.yml missing")
@@ -51,14 +57,28 @@ class TestCodeRabbitTrigger(unittest.TestCase):
         self.assertIn("draft == false", self.text, "must skip draft PRs")
 
     def test_posts_coderabbit_review_commands(self):
-        self.assertIn("@coderabbitai", self.text)
-        self.assertIn("full review", self.text)
+        # Assert the real invocation, not prose that happens to mention the
+        # command in a comment: the gh call must carry the @coderabbitai
+        # command as its body.
+        self.assertIn("gh pr comment", self.code_text)
+        self.assertIn('"@coderabbitai $CMD"', self.code_text)
+        self.assertIn('cmd="full review"', self.code_text)
+        self.assertIn('cmd="review"', self.code_text)
 
-    def test_grant_permissions_for_gh_comment(self):
-        # gh pr comment -> GraphQL addComment requires pull-requests: write;
-        # issues: write alone fails with "Resource not accessible by
-        # integration" (verified live on run 51725899317).
-        self.assertIn("pull-requests: write", self.text)
+    def test_uses_user_identity_secret_not_workflow_token(self):
+        # CodeRabbit ignores commands posted by github-actions[bot]
+        # (live-verified on PR #28): the comment must come from a user
+        # identity, i.e. the CODERABBIT_TRIGGER_TOKEN repo secret.
+        self.assertIn("secrets.CODERABBIT_TRIGGER_TOKEN", self.code_text)
+        self.assertNotIn("secrets.GITHUB_TOKEN", self.code_text)
+
+    def test_minimal_permissions_and_fork_safe(self):
+        # With the user-identity secret the job needs no GITHUB_TOKEN
+        # scopes; fork runs get no secrets, so an empty token must warn
+        # and exit 0 rather than fail the run.
+        self.assertIn("permissions: {}", self.code_text)
+        self.assertIn('if [ -z "$GH_TOKEN" ]', self.code_text)
+        self.assertIn("exit 0", self.code_text)
 
 
 if __name__ == "__main__":
