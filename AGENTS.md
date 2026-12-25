@@ -43,6 +43,11 @@ file governs this repo only.
   once every CI check completes with no failures (verify must pass) — the
   verification-gate invariant extended to bot PRs. It never merges while any
   check is pending or failed.
+- Its trigger is `pull_request`, never `pull_request_target`: GitHub blocks
+  the latter by default in public repos since 2026-12-02 (runs die with
+  `startup_failure`, zero jobs). Dependabot branches are same-repo, so
+  `pull_request` still gets a write-capable token.
+  `tests/test_workflow_triggers.py` enforces this repo-wide.
 - CodeRabbit is intentionally not a gate for bot PRs: it skips them by design
   ("Bot user detected") and seat assignment is paywalled, so a review
   requirement would deadlock every Dependabot PR. Its `skipped` check is

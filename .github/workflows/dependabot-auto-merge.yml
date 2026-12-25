@@ -4,6 +4,12 @@ name: dependabot-auto-merge
 # failures (verify must pass) — the verification-gate invariant extended to
 # bot PRs.
 #
+# Trigger: `pull_request`, NOT `pull_request_target`. Since 2026-12-02 GitHub
+# blocks pull_request_target by default in public repositories — runs die at
+# startup with zero jobs, before the Dependabot-only `if:` guard below can
+# skip anything. Dependabot branches live in this repo, so the pull_request
+# event still gets a write-capable GITHUB_TOKEN; human PRs skip cleanly.
+#
 # CodeRabbit is intentionally NOT a gate: it skips bot-authored PRs by design
 # ("Bot user detected") and assigning it a review seat is paywalled, so a
 # review requirement would deadlock every Dependabot PR. Its check reports
@@ -13,7 +19,7 @@ name: dependabot-auto-merge
 # below; no untrusted event input is interpolated.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
