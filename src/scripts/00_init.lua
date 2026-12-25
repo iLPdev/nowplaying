@@ -57,7 +57,7 @@ NP.DEFAULTS = {
     -- Detection backend: "listenbrainz" (free, default) or "lastfm"
     -- (API key required; reads need a Last.fm Pro subscription).
     source = "listenbrainz",
-    -- "" / "say"  -> plain say
+    -- "" / "say"  -> the MUD's say command ("say <line>")
     -- "display"   -> local echo only (the default: a fresh install never
     --                broadcasts unbidden — spam-protection invariant)
     -- anything else -> sent as "<channel> <line>" (e.g. "gossip", "emote")
