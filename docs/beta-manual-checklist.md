@@ -19,9 +19,13 @@ the Package Manager (Alt+O).
 > HTTP 403 garbage-key error (friendly message + hints, no stack, no event
 > name). The `channel say` walk then surfaced a dispatcher defect — the
 > bare track line was sent as MUD input and Procedural Realms answered "Unknown
-> command" — fixed on main with a regression test; the `v0.3.2-alpha` tag
-> cuts once the retest on the rebuilt artifact passes. The official CI
-> asset follows the tag.
+> command" — fixed on main (PR #32) and re-verified the same day on a clean
+> Procedural Realms profile: the MUD said the track via `say`
+> (`You say, '[Last Played] Dirtbag Dan - Lord Knows'`), and the switch-back
+> to `display` stayed local with zero MUD traffic. **Criterion 2 complete —
+> all three criteria pass.** Next: cut the `v0.3.2-alpha` tag (maintainer
+> go-ahead); the official CI asset follows the tag and the Mudlet Package
+> Repository submission.
 
 ## 1. Config schema frozen
 
@@ -76,12 +80,15 @@ Judgment criterion — no machine gate.
 
 - [x] Default channel is `display`: `!np` output stays local, zero MUD
       traffic.
-- [ ] `!npconfig set channel say` (test in a controlled MUD) routes the
-      announcement through `say` — first live walk (Procedural Realms, 2026-12-25)
-      surfaced a dispatcher defect: the bare track line was sent as MUD
-      input and answered "Unknown command"; fixed on main (uniform
-      `<channel> <line>` dispatch + `tests/test_dispatch_say.py`). Retest
-      on the rebuilt artifact pending.
+- [x] `!npconfig set channel say` (test in a controlled MUD) routes the
+      announcement through `say` — verified 2026-12-25 on Procedural
+      Realms (Mudlet 5.1.2, clean profile, rebuilt `0.3.2-alpha`
+      artifact): `!np` → the MUD said `You say, '[Last Played] Dirtbag Dan -
+      Lord Knows'` (last-played fallback — account idle, by design). The
+      first walk had surfaced a dispatcher defect (bare line sent as MUD
+      input → "Unknown command"); fixed in PR #32 (uniform `<channel>
+      <line>` dispatch + `tests/test_dispatch_say.py`). Switch-back to
+      `display` verified same session: local echo only, zero MUD traffic.
 - [x] `!npconfig reset` returns to defaults; settings file is
       profile-local (`getMudletHomeDir()/nowplaying/settings.json`) — reset
       live-verified; path enforced at `00_init.lua:70-71`.
@@ -110,7 +117,7 @@ Zero tribal knowledge: a first-time user follows only printed hints.
 | Criterion | Pass | Mudlet version | Date | Notes |
 |---|---|---|---|---|
 | 1. Config schema frozen | ✓ | 5.1.2 | 2026-12-24 | Verified during the walk (0.3.1 → 0.3.2-alpha) |
-| 2. Both sources live-verified | | | | Partial — ListenBrainz path, owner gate, Last.fm key paths done; `channel say`: defect found + fixed, retest pending |
+| 2. Both sources live-verified | ✓ | 5.1.2 | 2026-12-25 | Complete — ListenBrainz happy path (last-played fallback) + unknown user, owner gate, Last.fm key paths (masking, bodyless 403), `channel say` (PR #32 fix) + `display` switch-back; error-33 + Last.fm happy path N/A live (paywalled; unit-tested) |
 | 3. Onboarding solid | ✓ | 5.1.2 | 2026-12-24 | Verified on rebuilt `0.3.2-alpha` (`adc412e`); bodyless-404 defect fixed pre-tag (PR #25) |
 
 All three pass → the beta release is cut (version per semver at promotion,
