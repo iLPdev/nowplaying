@@ -18,7 +18,7 @@ the Package Manager (Alt+O).
 > clean next: source switch, key save, masked display, and the bodyless
 > HTTP 403 garbage-key error (friendly message + hints, no stack, no event
 > name). The `channel say` walk then surfaced a dispatcher defect — the
-> bare track line was sent as MUD input and NukeFire answered "Unknown
+> bare track line was sent as MUD input and Procedural Realms answered "Unknown
 > command" — fixed on main with a regression test; the `v0.3.2-alpha` tag
 > cuts once the retest on the rebuilt artifact passes. The official CI
 > asset follows the tag.
@@ -77,7 +77,7 @@ Judgment criterion — no machine gate.
 - [x] Default channel is `display`: `!np` output stays local, zero MUD
       traffic.
 - [ ] `!npconfig set channel say` (test in a controlled MUD) routes the
-      announcement through `say` — first live walk (NukeFire, 2026-12-25)
+      announcement through `say` — first live walk (Procedural Realms, 2026-12-25)
       surfaced a dispatcher defect: the bare track line was sent as MUD
       input and answered "Unknown command"; fixed on main (uniform
       `<channel> <line>` dispatch + `tests/test_dispatch_say.py`). Retest
