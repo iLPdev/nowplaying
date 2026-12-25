@@ -45,11 +45,10 @@ function NP.dispatch(line)
         NP.echo(line)
         return
     end
-    if ch == "say" then
-        send(line)
-    else
-        send(ch .. " " .. line)
-    end
+    -- Always "<channel> <line>": MUDs parse bare input as a command
+    -- (live-verified 2026-12-25 on NukeFire — the bare track line came back
+    -- as "Unknown command"), so even "say" must go through the say command.
+    send(ch .. " " .. line)
 end
 
 --- Announce whatever NP.current holds (called after a fetch, or from cache).

@@ -55,6 +55,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not a commitment). The written beta exit criteria stay in ROADMAP.
 
 ### Fixed
+- **`channel say` now announces through the MUD's say command:** the
+  dispatcher sent the bare track line, which MUDs parse as a command —
+  live-verified 2026-12-25 on NukeFire ("Unknown command. Type commands for
+  a list of valid commands."), so the announcement never reached the room.
+  All non-display channels now uniformly send `<channel> <line>`
+  (`tests/test_dispatch_say.py`).
 - **ListenBrainz HTTP error path no longer leaks the raw event name:**
   live-verified on the 0.3.2-alpha test build — an unknown user (HTTP 404,
   bodyless on Mudlet 5.x) rendered `ListenBrainz request failed:

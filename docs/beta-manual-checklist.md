@@ -17,9 +17,11 @@ the Package Manager (Alt+O).
 > (second call suppressed, no cross-fire). The Last.fm key paths verified
 > clean next: source switch, key save, masked display, and the bodyless
 > HTTP 403 garbage-key error (friendly message + hints, no stack, no event
-> name). Only `channel say` on a MUD connection remains. The
-> `v0.3.2-alpha` tag cuts when that passes; the official CI asset follows
-> the tag.
+> name). The `channel say` walk then surfaced a dispatcher defect — the
+> bare track line was sent as MUD input and NukeFire answered "Unknown
+> command" — fixed on main with a regression test; the `v0.3.2-alpha` tag
+> cuts once the retest on the rebuilt artifact passes. The official CI
+> asset follows the tag.
 
 ## 1. Config schema frozen
 
@@ -75,7 +77,11 @@ Judgment criterion — no machine gate.
 - [x] Default channel is `display`: `!np` output stays local, zero MUD
       traffic.
 - [ ] `!npconfig set channel say` (test in a controlled MUD) routes the
-      announcement through `say`.
+      announcement through `say` — first live walk (NukeFire, 2026-12-25)
+      surfaced a dispatcher defect: the bare track line was sent as MUD
+      input and answered "Unknown command"; fixed on main (uniform
+      `<channel> <line>` dispatch + `tests/test_dispatch_say.py`). Retest
+      on the rebuilt artifact pending.
 - [x] `!npconfig reset` returns to defaults; settings file is
       profile-local (`getMudletHomeDir()/nowplaying/settings.json`) — reset
       live-verified; path enforced at `00_init.lua:70-71`.
@@ -104,7 +110,7 @@ Zero tribal knowledge: a first-time user follows only printed hints.
 | Criterion | Pass | Mudlet version | Date | Notes |
 |---|---|---|---|---|
 | 1. Config schema frozen | ✓ | 5.1.2 | 2026-12-24 | Verified during the walk (0.3.1 → 0.3.2-alpha) |
-| 2. Both sources live-verified | | | | Partial — ListenBrainz path, owner gate, Last.fm key paths done; `channel say` pending |
+| 2. Both sources live-verified | | | | Partial — ListenBrainz path, owner gate, Last.fm key paths done; `channel say`: defect found + fixed, retest pending |
 | 3. Onboarding solid | ✓ | 5.1.2 | 2026-12-24 | Verified on rebuilt `0.3.2-alpha` (`adc412e`); bodyless-404 defect fixed pre-tag (PR #25) |
 
 All three pass → the beta release is cut (version per semver at promotion,
