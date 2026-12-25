@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Dependabot auto-merge trigger:** switched from `pull_request_target` to
+  `pull_request`. GitHub blocks `pull_request_target` by default in public
+  repositories since 2026-12-02, so every gate run died at startup with zero
+  jobs — the Dependabot-only `if:` guard never got evaluated and every PR
+  (bot or human) produced a failed run. Dependabot branches are same-repo,
+  so `pull_request` still receives a write-capable `GITHUB_TOKEN` and the
+  merge gate is unchanged; non-bot PRs now skip cleanly. A repo-wide test
+  (`tests/test_workflow_triggers.py`) blocks the trigger from coming back.
+
 ## [0.3.2-alpha] - 2026-12-24
 
 ### Added
