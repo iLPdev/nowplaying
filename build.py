@@ -23,6 +23,18 @@ def load_json(path):
             return json.load(f)
     return []
 
+def lua_long_string(value):
+    """Embed a value in a Lua [[...]] long string, rejecting bracket delimiters.
+
+    A `]]` (or `[[`) inside the value would silently terminate/reopen the
+    long string and corrupt config.lua. Fail loudly instead.
+    """
+    if "[[" in value or "]]" in value:
+        raise ValueError(
+            f"mfile field contains Lua long-bracket delimiters: {value!r}"
+        )
+    return f"[[{value}]]"
+
 def main():
     os.makedirs(BUILD_DIR, exist_ok=True)
 
@@ -40,12 +52,12 @@ def main():
 
     # 1. Build config.lua
     config_lua = (
-        f'mpackage = [[{pkg_name}]]\n'
-        f'author = [[{author}]]\n'
-        f'title = [[{title}]]\n'
-        f'description = [[{description}]]\n'
-        f'version = [[{version}]]\n'
-        f'icon = [[{icon}]]\n'
+        f'mpackage = {lua_long_string(pkg_name)}\n'
+        f'author = {lua_long_string(author)}\n'
+        f'title = {lua_long_string(title)}\n'
+        f'description = {lua_long_string(description)}\n'
+        f'version = {lua_long_string(version)}\n'
+        f'icon = {lua_long_string(icon)}\n'
         f'created = [[{now_iso}]]\n'
     )
 
