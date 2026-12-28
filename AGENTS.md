@@ -14,6 +14,10 @@ file governs this repo only.
   time). Alias scripts read matches via the global
   `matches` table (`matches[2]` = first capture group).
 - Lua style gate: `.luacheckrc` at repo root; keep it authoritative.
+- Per-file organization standard: `docs/CODE_STRUCTURE.md` (shared with nfs
+  and future Mudlet packages); enforced by `tests/test_code_structure.py`
+  at gate time — header banner, `NP = NP or {}` guard, scripts.json
+  registration. New modules must follow the canonical skeleton.
 
 ## Verification Gate
 - `./scripts/verify.sh` is the single command gate: unittest discovery over
