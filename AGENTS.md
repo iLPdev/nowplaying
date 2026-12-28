@@ -32,8 +32,13 @@ file governs this repo only.
   `gh release create` (marked prerelease for `-alpha`/`-beta`/`-rc` tags).
 - Release notes come from `CHANGELOG.md` via `scripts/release_notes.py
   <version>` — never hand-written, never divergent.
-- Release tags MUST be SSH-signed annotated tags (`tag.gpgSign true` is set
-  globally on the build host; confirm with `git tag -v <tag>` before pushing).
+- Release tags MUST be SSH-signed annotated tags. Build-host config (verified
+  2026-12-28): `gpg.format ssh`, `user.signingkey ~/.ssh/id_ed25519.pub`,
+  `gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers`, `tag.gpgSign true`.
+  Before pushing, confirm the tag object carries an SSH signature block
+  (`git cat-file tag <tag> | grep "BEGIN SSH SIGNATURE"`) and verifies
+  (`git tag -v <tag>`; note `-v` alone also accepts OpenPGP, and the "for
+  <email>" line comes from allowed_signers, not the tagger identity).
   Unsigned or lightweight tags make the CI-built release show an **Unverified**
   badge. Repair procedure: `github-auth` skill, Step 7.
 - Never hand-build or hand-upload release assets. The CI-built asset is the
