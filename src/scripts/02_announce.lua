@@ -1,8 +1,11 @@
 -- =============================================================================
 -- NowPlaying :: Announcements & Config CLI
+-- Author: iLPdev (Stack) | https://github.com/iLPdev/nowplaying
 -- =============================================================================
 -- Announcements are alias-triggered ONLY. Nothing in this package ever sends
 -- to the MUD on its own — no track-change auto-announce, no timer traffic.
+
+NP = NP or {}
 
 --- Mask a secret for safe display (keep last 4 chars).
 function NP.maskSecret(s)

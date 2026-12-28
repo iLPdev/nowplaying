@@ -1,5 +1,6 @@
 -- =============================================================================
 -- NowPlaying :: Last.fm Source (user.getRecentTracks)
+-- Author: iLPdev (Stack) | https://github.com/iLPdev/nowplaying
 -- =============================================================================
 -- Fetches the configured user's most recent scrobble and detects the
 -- currently-playing track via the "@attr"/nowplaying flag. On-demand only:
@@ -12,6 +13,9 @@
 --                             (fallback for older Mudlet)
 -- Event argument positions are version-dependent, so handlers parse their
 -- arguments defensively (scan string args, pick the JSON body).
+
+NP = NP or {}
+NP.lastfm = NP.lastfm or {}
 
 NP.lastfm.base = "https://ws.audioscrobbler.com/2.0/"
 NP.lastfm.timeout = 15        -- seconds before a request is abandoned

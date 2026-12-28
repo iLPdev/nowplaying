@@ -1,5 +1,6 @@
 -- =============================================================================
 -- NowPlaying :: ListenBrainz Source (free & open — MetaBrainz)
+-- Author: iLPdev (Stack) | https://github.com/iLPdev/nowplaying
 -- =============================================================================
 -- Reads the configured user's public listening activity:
 --   GET /1/user/<name>/playing-now     -> the track playing right now
@@ -15,6 +16,7 @@
 -- matters on Mudlet builds without getHTTP (pre-4.x) and may be rejected
 -- by MetaBrainz's UA policy.
 
+NP = NP or {}
 NP.listenbrainz = NP.listenbrainz or {}
 NP.listenbrainz.base = "https://api.listenbrainz.org/1/user/"
 NP.listenbrainz.timeout = 15        -- seconds before a request is abandoned
