@@ -27,11 +27,14 @@ def lua_long_string(value):
     """Embed a value in a Lua [[...]] long string, rejecting bracket delimiters.
 
     A `]]` (or `[[`) inside the value would silently terminate/reopen the
-    long string and corrupt config.lua. Fail loudly instead.
+    long string and corrupt config.lua, and a trailing `]` makes the
+    appended `]]` close one bracket early, leaving a stray `]` outside the
+    string (invalid Lua) — Greptile P2, PR #40. Fail loudly instead.
     """
-    if "[[" in value or "]]" in value:
+    if "[[" in value or "]]" in value or value.endswith("]"):
         raise ValueError(
-            f"mfile field contains Lua long-bracket delimiters: {value!r}"
+            f"mfile field contains Lua long-bracket delimiters or a trailing "
+            f"']': {value!r}"
         )
     return f"[[{value}]]"
 

@@ -49,10 +49,17 @@ NowPlaying examples: `src/scripts/00_init.lua:1-5` (banner),
    responsibilities, boundaries with sibling modules, decisions, gotchas
    (`01_lastfm.lua:5-15` is the reference example — HTTP contract notes,
    defensive-arg parsing rationale).
-3. **Idempotency guards** — every script file opens with `NP = NP or {}` as
-   its first code line. A module that owns a sub-namespace (`NP.<mod>`)
-   guards it too: `NP.<mod> = NP.<mod> or {}`. This is what makes
-   hot-reloads and any load order safe.
+3. **Idempotency guards** — every script file's first code line is its
+   package-root guard: `<Root> = <Root> or {}` (in NowPlaying,
+   `NP = NP or {}`). The rule is package-neutral on purpose: this standard
+   is shared with nfs and future packages, and each carries its own root
+   namespace. A module that writes into a sub-namespace
+   (`<Root>.<mod>.<field>`) guards that sub-namespace before its first
+   write: `<Root>.<mod> = <Root>.<mod> or {}`. The guards keep namespace
+   tables alive across hot-reloads and make table creation safe under any
+   load order; they do NOT preserve transient runtime state (e.g. an
+   in-flight-fetch flag or a pending announcement set before a reload of
+   `00_init.lua`) — modules own that state explicitly.
 4. **Reload-safe identifiers** — named functions, triggers, and timers over
    anonymous closures, so a reload replaces state instead of stacking it.
 5. **Numbered load order** — `NN_name.lua` filenames are the dependency

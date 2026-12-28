@@ -117,17 +117,20 @@ def check_external_validation():
         and str(c.get("login", "")).lower() != OWNER
         and not str(c.get("login", "")).lower().endswith(BOT_SUFFIX)
     ]
-    external_issues = [
+    # The issues endpoint also lists PRs; ROADMAP criterion 6 counts
+    # "install, issue, or PR", so external PRs count here too
+    # (CodeRabbit, PR #35 — the checker used to silently exclude them).
+    external_activity = [
         i for i in issues
-        if isinstance(i, dict) and "pull_request" not in i
+        if isinstance(i, dict)
         and str(i.get("user", {}).get("login", "")).lower() != OWNER
         and not str(i.get("user", {}).get("login", "")).lower().endswith(BOT_SUFFIX)
     ]
     stars = repo.get("stargazers_count", "?") if isinstance(repo, dict) else "?"
-    if external_people or external_issues:
-        who = ", ".join(c["login"] for c in external_people[:5]) or "issues only"
-        return True, f"external activity: {who} ({len(external_issues)} external issue(s), {stars} stars)"
-    return False, f"no external contributors/issues yet ({stars} stars)"
+    if external_people or external_activity:
+        who = ", ".join(c["login"] for c in external_people[:5]) or "issues/PRs only"
+        return True, f"external activity: {who} ({len(external_activity)} external issue/PR(s), {stars} stars)"
+    return False, f"no external contributors/issues/PRs yet ({stars} stars)"
 
 
 MANUAL_ITEMS = [

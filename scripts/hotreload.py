@@ -5,6 +5,7 @@ Builds the package, serves it over Tailscale, and instructs Mudlet via MCP to re
 """
 
 import http.server
+import ipaddress
 import os
 import socket
 import socketserver
@@ -20,15 +21,43 @@ PACKAGE_FILE = BUILD_DIR / "nowplaying.mpackage"
 PORT = 8890
 
 
+CGNAT_RANGE = ipaddress.ip_network("100.64.0.0/10")  # Tailscale's IPv4 range
+
+
+def _warn_if_non_tailscale(ip):
+    """Warn when the bind address is outside Tailscale CGNAT / loopback.
+
+    The NP_HOTRELOAD_IP override can name any bindable address and the build
+    server has no HTTP auth (CodeRabbit architecture finding, PR #40):
+    serving the build directory on a non-Tailscale interface must be a
+    deliberate, visible choice, not an accident.
+    """
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        print(f"Warning: NP_HOTRELOAD_IP={ip!r} is not a valid IP address; "
+              f"the build server may fail to bind.", file=sys.stderr)
+        return
+    if not (addr in CGNAT_RANGE or addr.is_loopback):
+        print(f"Warning: NP_HOTRELOAD_IP={ip} is outside the Tailscale "
+              f"CGNAT range (100.64.0.0/10) — the unauthenticated build "
+              f"server will be reachable by anything that can route to "
+              f"that interface.", file=sys.stderr)
+
+
 def resolve_tailscale_ip():
     """Resolve the bind IP at runtime — never hardcode it.
 
-    Order: NP_HOTRELOAD_IP env override, then `tailscale ip -4`. Fail loudly
-    if neither works: a stale hardcoded IP would silently serve nothing.
+    Order: NP_HOTRELOAD_IP env override (stripped BEFORE the check, so a
+    whitespace-only override falls through instead of yielding an empty
+    address — Greptile P2 + CodeRabbit, PR #40), then `tailscale ip -4`.
+    Fail loudly if neither works: a stale hardcoded IP would silently
+    serve nothing.
     """
-    ip = os.environ.get("NP_HOTRELOAD_IP")
+    ip = os.environ.get("NP_HOTRELOAD_IP", "").strip()
     if ip:
-        return ip.strip()
+        _warn_if_non_tailscale(ip)
+        return ip
     try:
         out = subprocess.run(["tailscale", "ip", "-4"], capture_output=True, text=True, timeout=10)
         if out.returncode == 0 and out.stdout.strip():
@@ -40,14 +69,11 @@ def resolve_tailscale_ip():
     sys.exit(1)
 
 
-TAILSCALE_IP = resolve_tailscale_ip()
-
-
 class DualStackServer(socketserver.TCPServer):
     allow_reuse_address = True
 
 
-def start_server():
+def start_server(ip):
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(BUILD_DIR), **kwargs)
@@ -55,7 +81,7 @@ def start_server():
         def log_message(self, format, *args):
             pass  # Quiet logging
 
-    httpd = DualStackServer((TAILSCALE_IP, PORT), Handler)
+    httpd = DualStackServer((ip, PORT), Handler)
     return httpd
 
 
@@ -70,14 +96,18 @@ def main():
         print(f"Error: Package artifact not found at {PACKAGE_FILE}", file=sys.stderr)
         sys.exit(1)
 
+    # Resolve at run time, not import time: importing this module must never
+    # sys.exit on a machine without Tailscale (CI runners, test discovery).
+    tailscale_ip = resolve_tailscale_ip()
+
     print("==> [NP HOT-RELOAD] Step 2: Starting temporary Tailscale HTTP server...")
-    httpd = start_server()
+    httpd = start_server(tailscale_ip)
     server_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     server_thread.start()
 
     print("==> [NP HOT-RELOAD] Step 3: Triggering remote download & reinstall via Mudlet MCP...")
     lua_code = f"""
-local url = "http://{TAILSCALE_IP}:{PORT}/nowplaying.mpackage"
+local url = "http://{tailscale_ip}:{PORT}/nowplaying.mpackage"
 local dest = getMudletHomeDir() .. "/nowplaying_hotreload.mpackage"
 local bak = getMudletHomeDir() .. "/np_settings_backup.json"
 
