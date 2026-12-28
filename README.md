@@ -127,7 +127,9 @@ after alpha.
 
 **Beta status:** all three manual exit criteria (config frozen, both sources
 live-verified, onboarding solid) are signed off — verified live on Mudlet
-5.1.2; see [`docs/beta-manual-checklist.md`](docs/beta-manual-checklist.md).
+5.1.2. Last.fm's happy path is paywalled and stays unit-tested rather than
+live-verified; the checklist notes which checks ran live vs. unit. See
+[`docs/beta-manual-checklist.md`](docs/beta-manual-checklist.md).
 The one open gate before beta promotion is external validation: at least one
 non-author install, issue, or PR.
 
@@ -147,8 +149,8 @@ This package is built in the open and genuinely wants outside eyes on it:
   any error output — NowPlaying is designed to print human-readable
   diagnostics, never stack traces.
 - **Suggest features.** Feature requests are welcome as issues. Music is the
-  only source today; video/media detection is deliberately deferred until
-  after beta (see the Roadmap).
+  only source today; video/media detection is deliberately deferred — the
+  earliest revisit is the beta milestone (see the Roadmap).
 - **Send patches.** Pull requests are welcome. Run `./scripts/verify.sh`
   first — the same gate CI enforces — and keep commits Conventional-Commit
   style; see `AGENTS.md` for repo invariants.
