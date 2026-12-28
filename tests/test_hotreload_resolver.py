@@ -9,7 +9,10 @@ CodeRabbit, PR #40):
     returned an empty address and hot reload built 'http://:8890/...' —
     the override must be stripped BEFORE the set-check;
   - the build server has no HTTP auth, so binding a routable non-Tailscale
-    address must warn loudly (CodeRabbit architecture finding).
+    address must warn loudly (CodeRabbit architecture finding);
+  - importing the module must never resolve/exit: CI runners have no
+    Tailscale, and an import-time sys.exit(1) crashed test discovery
+    (found by the PR #41 CI gate).
 """
 
 import importlib.util
@@ -64,6 +67,25 @@ class TestResolveTailscaleIP(unittest.TestCase):
                  mock.patch.object(sys, "stderr", err):
                 self.assertEqual(hotreload.resolve_tailscale_ip(), good)
             self.assertEqual(err.getvalue(), "")
+
+    def test_import_does_not_require_tailscale(self):
+        """Import must be side-effect free (PR #41 CI regression).
+
+        hotreload.py used to run resolve_tailscale_ip() at module level and
+        sys.exit(1) when neither NP_HOTRELOAD_IP nor `tailscale ip -4` was
+        available — on a CI runner that killed unittest discovery itself.
+        Resolution belongs in main()."""
+        env = {k: v for k, v in os.environ.items() if k != "NP_HOTRELOAD_IP"}
+        with mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch.object(hotreload.subprocess, "run",
+                               side_effect=FileNotFoundError("no tailscale")):
+            spec = importlib.util.spec_from_file_location(
+                "np_hotreload_import_safe",
+                os.path.join(REPO, "scripts", "hotreload.py"))
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)  # must NOT raise SystemExit
+        self.assertTrue(callable(mod.resolve_tailscale_ip))
+        self.assertTrue(hasattr(mod, "main"))
 
 
 if __name__ == "__main__":

@@ -69,14 +69,11 @@ def resolve_tailscale_ip():
     sys.exit(1)
 
 
-TAILSCALE_IP = resolve_tailscale_ip()
-
-
 class DualStackServer(socketserver.TCPServer):
     allow_reuse_address = True
 
 
-def start_server():
+def start_server(ip):
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(BUILD_DIR), **kwargs)
@@ -84,7 +81,7 @@ def start_server():
         def log_message(self, format, *args):
             pass  # Quiet logging
 
-    httpd = DualStackServer((TAILSCALE_IP, PORT), Handler)
+    httpd = DualStackServer((ip, PORT), Handler)
     return httpd
 
 
@@ -99,14 +96,18 @@ def main():
         print(f"Error: Package artifact not found at {PACKAGE_FILE}", file=sys.stderr)
         sys.exit(1)
 
+    # Resolve at run time, not import time: importing this module must never
+    # sys.exit on a machine without Tailscale (CI runners, test discovery).
+    tailscale_ip = resolve_tailscale_ip()
+
     print("==> [NP HOT-RELOAD] Step 2: Starting temporary Tailscale HTTP server...")
-    httpd = start_server()
+    httpd = start_server(tailscale_ip)
     server_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     server_thread.start()
 
     print("==> [NP HOT-RELOAD] Step 3: Triggering remote download & reinstall via Mudlet MCP...")
     lua_code = f"""
-local url = "http://{TAILSCALE_IP}:{PORT}/nowplaying.mpackage"
+local url = "http://{tailscale_ip}:{PORT}/nowplaying.mpackage"
 local dest = getMudletHomeDir() .. "/nowplaying_hotreload.mpackage"
 local bak = getMudletHomeDir() .. "/np_settings_backup.json"
 
