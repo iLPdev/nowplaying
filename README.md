@@ -2,7 +2,7 @@
 ### Alias-triggered now-playing announcements for MUDs
 
 [![Version](https://img.shields.io/badge/version-0.3.4--alpha-orange.svg?style=flat-square)](https://github.com/iLPdev/nowplaying/releases)
-[![Mudlet Engine](https://img.shields.io/badge/Mudlet-4.16+-blue.svg?style=flat-square)](https://www.mudlet.org)
+[![Mudlet Engine](https://img.shields.io/badge/Mudlet-5.x-blue.svg?style=flat-square)](https://www.mudlet.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green.svg?style=flat-square)](LICENSE)
 [![Verification Harness](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](tests/)
 [![Copyleft](https://img.shields.io/badge/copyleft-%C9%94%202026%20iLPdev%20(Stack)-lightgrey.svg?style=flat-square)](https://github.com/iLPdev/nowplaying)

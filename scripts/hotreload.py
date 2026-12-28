@@ -5,6 +5,7 @@ Builds the package, serves it over Tailscale, and instructs Mudlet via MCP to re
 """
 
 import http.server
+import os
 import socket
 import socketserver
 import subprocess
@@ -17,7 +18,29 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = PROJECT_ROOT / "build"
 PACKAGE_FILE = BUILD_DIR / "nowplaying.mpackage"
 PORT = 8890
-TAILSCALE_IP = "100.124.217.127"
+
+
+def resolve_tailscale_ip():
+    """Resolve the bind IP at runtime — never hardcode it.
+
+    Order: NP_HOTRELOAD_IP env override, then `tailscale ip -4`. Fail loudly
+    if neither works: a stale hardcoded IP would silently serve nothing.
+    """
+    ip = os.environ.get("NP_HOTRELOAD_IP")
+    if ip:
+        return ip.strip()
+    try:
+        out = subprocess.run(["tailscale", "ip", "-4"], capture_output=True, text=True, timeout=10)
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip().splitlines()[0].strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    print("Error: could not resolve Tailscale IP. Set NP_HOTRELOAD_IP or ensure "
+          "`tailscale ip -4` works (tailscaled running).", file=sys.stderr)
+    sys.exit(1)
+
+
+TAILSCALE_IP = resolve_tailscale_ip()
 
 
 class DualStackServer(socketserver.TCPServer):

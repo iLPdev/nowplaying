@@ -17,27 +17,18 @@ globals = {
     "decho",
     "echo",
     "send",
-    "expandAlias",
     "registerNamedEventHandler",
     "deleteNamedEventHandler",
-    "deleteAllNamedEventHandlers",
-    "registerNamedTimer",
-    "deleteNamedTimer",
     "tempTimer",
     "killTimer",
     "getMudletHomeDir",
-    "getMudletVersion",
-    "getProfileName",
     "downloadFile",
     "getHTTP",
-    "installPackage",
-    "uninstallPackage",
     "matches",
 
     -- Lua Standard & Mudlet Bundled Libraries
     "lfs",
     "yajl",
-    "io.exists",
 }
 
 -- Files or directories to exclude from checks
