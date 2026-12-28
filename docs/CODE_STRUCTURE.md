@@ -70,6 +70,52 @@ NowPlaying examples: `src/scripts/00_init.lua:1-5` (banner),
 9. **Lint authority** — `.luacheckrc` at repo root stays authoritative; no
    per-file lint disables without a spec note.
 
+## In-Code Documentation
+
+The file skeleton above is only half the standard. Comments inside the code
+carry the rest, in order of value:
+
+1. **External-contract comments** — the MUD server and external services are
+   undocumented or version-unstable APIs. Record payload shapes,
+   version-dependent behavior, and stale-state quirks at the point where they
+   are handled: `01_lastfm.lua:11-16` documents the Mudlet 5.x HTTP contract
+   (`getHTTP` raises `sysGetHttpDone`/`sysGetHttpError`; no callback form on
+   5.x; event argument positions are version-dependent, so handlers parse
+   their arguments defensively). These are load-bearing documentation, not
+   decoration.
+2. **Traceability references** — non-obvious decisions point at their source
+   of truth: a `Spec NNN` in spec-driven repos (nfs), or the live verification
+   or constraint that forced the design here (`HTTP contract (live-verified on
+   Mudlet 5.1.2)`, `01_lastfm.lua:11`; the stale-track fresh-cache-window
+   rationale, `00_init.lua:20-23`).
+3. **Contract doc-comments** — `---` comments on functions state the contract
+   callers can rely on: return values, nil behavior, ordering guarantees
+   (`--- Drop cached state and any in-flight fetch when the listening
+   identity changes: a stale track must never be announced for the previous
+   account...`, `00_init.lua:20-23`; `--- True when the active source has
+   everything it needs...`, `:99-100`). Document guarantees and edge cases,
+   not mechanics.
+4. **Boundary/invariant comments at the point of risk** — the comment sits
+   where the mistake would happen: `this module never sends anything to the
+   MUD and never polls on a timer` (`01_lastfm.lua:7`) pins the module's
+   boundary against future "helpful" polling.
+
+Conventions:
+
+- **Why, never what.** A comment restating code is noise; a comment explaining
+  a constraint or a decision is gold.
+- **Zero-lag applies to comments.** A comment that contradicts the code is
+  worse than no comment — update or delete it in the same commit that changes
+  the behavior.
+- **No commented-out dead code.** Git history owns that.
+- **Deferred work is `TODO(<ref>): <what>`** — grep-able and traceable
+  (`grep -rn "TODO(" src/`), where the ref is a spec, issue, or upstream
+  constraint. The repo currently carries zero TODOs; when you defer something,
+  name what will resolve it.
+- **Documentation lives in version-controlled `src/`.** Comments typed inside
+  Mudlet's script editor are build artifacts of the repo, never the source of
+  truth — nothing docs-only ships that isn't in git.
+
 ## Enforcement
 
 `tests/test_code_structure.py` asserts rules 1, 3, and 8 for every module at
